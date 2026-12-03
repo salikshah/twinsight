@@ -138,6 +138,19 @@ def test_drift_tolerates_routing_suffixes_but_not_substitution():
     assert swapped["served_drift"] == 1
 
 
+def test_drift_compares_the_model_identifier_not_its_name_tail():
+    # Same model, different decoration: not drift.
+    same = integrity([{"pred": "yes", "served_model": " OpenAI/GPT-4o ",
+                       "requested_model": "openai/gpt-4o:free",
+                       "usage": {"prompt_tokens": 1}, "finish_reason": "stop"}])
+    assert same["served_drift"] == 0
+    # Same tail, different vendor: drift, even though a tail comparison would pass it.
+    swapped = integrity([{"pred": "yes", "served_model": "azure/gpt-4o",
+                          "requested_model": "openai/gpt-4o",
+                          "usage": {"prompt_tokens": 1}, "finish_reason": "stop"}])
+    assert swapped["served_drift"] == 1
+
+
 def test_dataset_digest_is_stable_and_content_sensitive(tmp_path):
     root = tmp_path / "ds"
     (root / "images").mkdir(parents=True)

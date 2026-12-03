@@ -27,13 +27,11 @@ def dataset_digest(root: Path) -> str:
 
 
 def _model_slug(name) -> str:
-    """Serving providers echo the model back with optional routing suffixes such as
-    ':free' or ':nitro', and sometimes with a vendor prefix. Compare the model
-    identifier exactly, ignoring those decorations, so a substitution is caught."""
-    s = str(name).strip().lower()
-    s = s.split(":")[0]
-    parts = [p for p in s.split("/") if p]
-    return parts[-1] if parts else s
+    """Serving providers echo the model back with optional routing decorations such as
+    ':free' or ':nitro'. Compare the model identifier itself — vendor and model — with
+    only those decorations stripped, so a substituted model is caught even when it
+    shares a name tail with the one that was requested."""
+    return str(name).strip().lower().split(":")[0]
 
 
 def integrity(predictions: list[dict]) -> dict:
