@@ -24,8 +24,7 @@ def _cell(prop: str, grounded: int, n: int = 10) -> Cell:
 
 
 def _tasks() -> list[dict]:
-    if not DATASET.exists():
-        pytest.skip("v0.3 dataset not built")
+    assert DATASET.exists(), f"missing {DATASET}; run `python -m twinsight build`"
     return [json.loads(l) for l in DATASET.read_text().splitlines() if l]
 
 
