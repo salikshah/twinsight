@@ -7,7 +7,7 @@ from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageChops
+from PIL import Image
 
 DELTA_THRESHOLD = 0.05      # of the changed region, not of the whole frame
 MIN_CHANGED_PIXELS = 400    # below this, a change is not reliably visible

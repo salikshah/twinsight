@@ -1,12 +1,9 @@
 from __future__ import annotations
 
-import json
-from pathlib import Path
-
 import pytest
 
 from twinsight.audit import score as scorer
-from twinsight.audit.sample import change_stats, sample
+from twinsight.audit.sample import change_stats
 from twinsight.validate import a11y
 
 ARIA = """- text: Acme Console
