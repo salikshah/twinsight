@@ -96,3 +96,11 @@ def test_prompt_names_the_target():
     task = {"instruction": "Is it enabled?", "image_size": [1280, 720], "ask": "Continue"}
     p = build_prompt(task)
     assert "Continue" in p and "1280x720" in p and "JSON" in p
+
+
+def test_dataset_manifest_lists_properties_in_sorted_order():
+    import json
+    from pathlib import Path
+    manifest = json.loads((Path(__file__).resolve().parents[1]
+                           / "datasets/twinsight-v0.3/dataset.json").read_text(encoding="utf-8"))
+    assert manifest["properties"] == sorted(PROPERTIES)

@@ -32,7 +32,7 @@ def cmd_build(a) -> int:
     digest = dataset_digest(Path(a.out))
     meta = {
         "name": Path(a.out).name,
-        "properties": list({t["property"] for t in ds.tasks}),
+        "properties": sorted({t["property"] for t in ds.tasks}),
         "n_pairs": len(ds.tasks) // 2,
         "n_images": len(ds.tasks),
         "seed": a.seed,

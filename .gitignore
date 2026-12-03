@@ -21,3 +21,8 @@ __pycache__/
 /reports/dryrun/
 /reports/pilot/
 /reports/regressed2/
+/reports/degraded/
+/build/
+
+# Harness run notes and scratch from memory tooling.
+/.mlai/learned/runs/

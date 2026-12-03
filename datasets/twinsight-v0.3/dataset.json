@@ -1,14 +1,14 @@
 {
   "name": "twinsight-v0.3",
   "properties": [
+    "affordance_state",
     "density_counting",
     "duplicate_label",
+    "focus_state",
     "label_swap",
     "modal_occlusion",
-    "affordance_state",
-    "selection_state",
     "scroll_dependence",
-    "focus_state"
+    "selection_state"
   ],
   "n_pairs": 240,
   "n_images": 480,
