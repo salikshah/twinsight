@@ -106,8 +106,10 @@ not model results**, and the narration says so — never present them as a VLM s
   minutes, no key" in `reports/SUBMISSION.html`.
 - **Say:** "One command rebuilds everything offline: eight pipeline gates — byte-identical
   re-render, zero network, flip assertions, injected-corruption catches — then the
-  report. And a regression gate: `python -m twinsight gate` compares a run to the
-  committed baseline at 3 percentage points. Right now it passes 37 checks. Point it at
+  report. And a regression gate:
+  `python3 -m twinsight gate --run-name demo --dataset datasets/twinsight-v0.3 --baseline baselines/main.json`
+  compares a run to the committed baseline at 3 percentage points. Right now it passes
+  37 checks. Point it at
   a smaller or worse run and it fails: dataset digest changed, coverage 240 down to 96,
   accuracy beyond tolerance. That is the product — a CI-blocking regression gate for UI
   agents, not a leaderboard."
