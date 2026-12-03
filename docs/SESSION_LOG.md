@@ -1051,3 +1051,28 @@ notes.
 The final message of this turn reports the same counts and the push outcome; its commit
 SHA and file list are necessarily generated after this file is written, so they are not
 quoted here — `git log --stat` is the record for that step.
+
+---
+
+## Turn 14 (continued) — caption wrap and phone re-check
+
+After the first commit, two more edits were made and the stills recaptured:
+
+- `reports/SUBMISSION.html` — table `<caption>` elements are `position: sticky; left: 0;
+  max-width: calc(100vw - 48px); white-space: normal` inside the mobile media query. Before
+  this, at 390 px the caption "Control arms, 240 pairs. Synthetic stand-ins, not a VLM." was
+  cut mid-word at the right edge, hiding the "Scroll sideways for every column" hint.
+- The 14 stills in `docs/demo/shots/` were recaptured after that change.
+
+Checks after the edit:
+
+~~~
+$ python3 -m compileall -q twinsight tests; echo COMPILEALL_EXIT:$?
+COMPILEALL_EXIT:0
+$ python3 -m pytest -q 2>&1 | tail -3; echo PYTEST_EXIT:${PIPESTATUS[0]}
+71 passed in 6.93s
+PYTEST_EXIT:0
+$ browser reports/SUBMISSION.html at 390x844 and 1280x900
+{"success": true, "pageErrors": []}   (full-page render, no overlaps or clipped text;
+                                       caption wraps to two lines at 390)
+~~~
