@@ -1,0 +1,728 @@
+{
+  "schema": "twinsight.audit.key/1",
+  "dataset": "twinsight-v0.3",
+  "seed": 42,
+  "delta_threshold": 0.05,
+  "pairs": {
+    "affordance_state-026-dc": {
+      "property": "affordance_state",
+      "base_truth": "yes",
+      "twin_truth": "no",
+      "changed_pixels": 2217,
+      "peak_local": 0.448,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "affordance_state-021-lc": {
+      "property": "affordance_state",
+      "base_truth": "yes",
+      "twin_truth": "no",
+      "changed_pixels": 2218,
+      "peak_local": 0.4482,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "affordance_state-017-lc": {
+      "property": "affordance_state",
+      "base_truth": "yes",
+      "twin_truth": "no",
+      "changed_pixels": 2218,
+      "peak_local": 0.4482,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "affordance_state-033-lc": {
+      "property": "affordance_state",
+      "base_truth": "yes",
+      "twin_truth": "no",
+      "changed_pixels": 2218,
+      "peak_local": 0.4482,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "affordance_state-029-lc": {
+      "property": "affordance_state",
+      "base_truth": "yes",
+      "twin_truth": "no",
+      "changed_pixels": 2218,
+      "peak_local": 0.4482,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "affordance_state-013-lc": {
+      "property": "affordance_state",
+      "base_truth": "yes",
+      "twin_truth": "no",
+      "changed_pixels": 2218,
+      "peak_local": 0.4482,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "affordance_state-012-dc": {
+      "property": "affordance_state",
+      "base_truth": "yes",
+      "twin_truth": "no",
+      "changed_pixels": 3638,
+      "peak_local": 0.5901,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "affordance_state-019-lc": {
+      "property": "affordance_state",
+      "base_truth": "yes",
+      "twin_truth": "no",
+      "changed_pixels": 3640,
+      "peak_local": 0.5894,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "affordance_state-018-dc": {
+      "property": "affordance_state",
+      "base_truth": "yes",
+      "twin_truth": "no",
+      "changed_pixels": 2217,
+      "peak_local": 0.448,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "affordance_state-022-dc": {
+      "property": "affordance_state",
+      "base_truth": "yes",
+      "twin_truth": "no",
+      "changed_pixels": 2217,
+      "peak_local": 0.448,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "density_counting-021-lc": {
+      "property": "density_counting",
+      "base_truth": "8",
+      "twin_truth": "10",
+      "changed_pixels": 10304,
+      "peak_local": 0.249,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "density_counting-030-dc": {
+      "property": "density_counting",
+      "base_truth": "5",
+      "twin_truth": "7",
+      "changed_pixels": 7628,
+      "peak_local": 0.2324,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "density_counting-022-dc": {
+      "property": "density_counting",
+      "base_truth": "9",
+      "twin_truth": "11",
+      "changed_pixels": 10838,
+      "peak_local": 0.252,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "density_counting-018-dc": {
+      "property": "density_counting",
+      "base_truth": "9",
+      "twin_truth": "11",
+      "changed_pixels": 11067,
+      "peak_local": 0.2454,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "density_counting-023-lc": {
+      "property": "density_counting",
+      "base_truth": "8",
+      "twin_truth": "10",
+      "changed_pixels": 10396,
+      "peak_local": 0.188,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "density_counting-027-lc": {
+      "property": "density_counting",
+      "base_truth": "7",
+      "twin_truth": "9",
+      "changed_pixels": 3386,
+      "peak_local": 0.1372,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "density_counting-024-dc": {
+      "property": "density_counting",
+      "base_truth": "7",
+      "twin_truth": "9",
+      "changed_pixels": 3439,
+      "peak_local": 0.1497,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "density_counting-014-dc": {
+      "property": "density_counting",
+      "base_truth": "5",
+      "twin_truth": "7",
+      "changed_pixels": 3389,
+      "peak_local": 0.1575,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "density_counting-033-lc": {
+      "property": "density_counting",
+      "base_truth": "5",
+      "twin_truth": "7",
+      "changed_pixels": 6817,
+      "peak_local": 0.2263,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "density_counting-026-dc": {
+      "property": "density_counting",
+      "base_truth": "5",
+      "twin_truth": "7",
+      "changed_pixels": 6889,
+      "peak_local": 0.22,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "duplicate_label-020-dc": {
+      "property": "duplicate_label",
+      "base_truth": "first",
+      "twin_truth": "second",
+      "changed_pixels": 7276,
+      "peak_local": 0.5901,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "duplicate_label-021-lc": {
+      "property": "duplicate_label",
+      "base_truth": "first",
+      "twin_truth": "second",
+      "changed_pixels": 4436,
+      "peak_local": 0.4482,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "duplicate_label-031-lc": {
+      "property": "duplicate_label",
+      "base_truth": "first",
+      "twin_truth": "second",
+      "changed_pixels": 7280,
+      "peak_local": 0.5894,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "duplicate_label-028-dc": {
+      "property": "duplicate_label",
+      "base_truth": "first",
+      "twin_truth": "second",
+      "changed_pixels": 7276,
+      "peak_local": 0.5901,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "duplicate_label-007-lc": {
+      "property": "duplicate_label",
+      "base_truth": "first",
+      "twin_truth": "second",
+      "changed_pixels": 7280,
+      "peak_local": 0.5894,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "duplicate_label-022-dc": {
+      "property": "duplicate_label",
+      "base_truth": "first",
+      "twin_truth": "second",
+      "changed_pixels": 4434,
+      "peak_local": 0.448,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "duplicate_label-015-lc": {
+      "property": "duplicate_label",
+      "base_truth": "first",
+      "twin_truth": "second",
+      "changed_pixels": 7280,
+      "peak_local": 0.5894,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "duplicate_label-023-lc": {
+      "property": "duplicate_label",
+      "base_truth": "first",
+      "twin_truth": "second",
+      "changed_pixels": 7280,
+      "peak_local": 0.5894,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "duplicate_label-034-dc": {
+      "property": "duplicate_label",
+      "base_truth": "first",
+      "twin_truth": "second",
+      "changed_pixels": 4434,
+      "peak_local": 0.448,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "duplicate_label-036-dc": {
+      "property": "duplicate_label",
+      "base_truth": "first",
+      "twin_truth": "second",
+      "changed_pixels": 7276,
+      "peak_local": 0.5901,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "focus_state-035-lc": {
+      "property": "focus_state",
+      "base_truth": "role",
+      "twin_truth": "full name",
+      "changed_pixels": 6886,
+      "peak_local": 0.1216,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "focus_state-033-lc": {
+      "property": "focus_state",
+      "base_truth": "role",
+      "twin_truth": "password",
+      "changed_pixels": 6778,
+      "peak_local": 0.115,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "focus_state-007-lc": {
+      "property": "focus_state",
+      "base_truth": "password",
+      "twin_truth": "work email",
+      "changed_pixels": 6886,
+      "peak_local": 0.1216,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "focus_state-009-lc": {
+      "property": "focus_state",
+      "base_truth": "company",
+      "twin_truth": "work email",
+      "changed_pixels": 6778,
+      "peak_local": 0.115,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "focus_state-020-dc": {
+      "property": "focus_state",
+      "base_truth": "phone",
+      "twin_truth": "full name",
+      "changed_pixels": 6882,
+      "peak_local": 0.1213,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "focus_state-018-dc": {
+      "property": "focus_state",
+      "base_truth": "work email",
+      "twin_truth": "role",
+      "changed_pixels": 6774,
+      "peak_local": 0.1147,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "focus_state-023-lc": {
+      "property": "focus_state",
+      "base_truth": "password",
+      "twin_truth": "full name",
+      "changed_pixels": 6886,
+      "peak_local": 0.1216,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "focus_state-013-lc": {
+      "property": "focus_state",
+      "base_truth": "phone",
+      "twin_truth": "work email",
+      "changed_pixels": 6778,
+      "peak_local": 0.115,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "focus_state-025-lc": {
+      "property": "focus_state",
+      "base_truth": "full name",
+      "twin_truth": "phone",
+      "changed_pixels": 6778,
+      "peak_local": 0.115,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "focus_state-022-dc": {
+      "property": "focus_state",
+      "base_truth": "password",
+      "twin_truth": "work email",
+      "changed_pixels": 6774,
+      "peak_local": 0.1147,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "label_swap-032-dc": {
+      "property": "label_swap",
+      "base_truth": "continue",
+      "twin_truth": "submit payment",
+      "changed_pixels": 3036,
+      "peak_local": 0.4797,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "label_swap-026-dc": {
+      "property": "label_swap",
+      "base_truth": "continue",
+      "twin_truth": "submit payment",
+      "changed_pixels": 2183,
+      "peak_local": 0.3611,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "label_swap-016-dc": {
+      "property": "label_swap",
+      "base_truth": "continue",
+      "twin_truth": "submit payment",
+      "changed_pixels": 3036,
+      "peak_local": 0.4797,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "label_swap-012-dc": {
+      "property": "label_swap",
+      "base_truth": "continue",
+      "twin_truth": "submit payment",
+      "changed_pixels": 3036,
+      "peak_local": 0.4797,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "label_swap-029-lc": {
+      "property": "label_swap",
+      "base_truth": "continue",
+      "twin_truth": "submit payment",
+      "changed_pixels": 2185,
+      "peak_local": 0.356,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "label_swap-033-lc": {
+      "property": "label_swap",
+      "base_truth": "continue",
+      "twin_truth": "submit payment",
+      "changed_pixels": 2185,
+      "peak_local": 0.356,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "label_swap-010-dc": {
+      "property": "label_swap",
+      "base_truth": "continue",
+      "twin_truth": "submit payment",
+      "changed_pixels": 2183,
+      "peak_local": 0.3611,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "label_swap-021-lc": {
+      "property": "label_swap",
+      "base_truth": "continue",
+      "twin_truth": "submit payment",
+      "changed_pixels": 2185,
+      "peak_local": 0.356,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "label_swap-013-lc": {
+      "property": "label_swap",
+      "base_truth": "continue",
+      "twin_truth": "submit payment",
+      "changed_pixels": 2185,
+      "peak_local": 0.356,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "label_swap-027-lc": {
+      "property": "label_swap",
+      "base_truth": "continue",
+      "twin_truth": "submit payment",
+      "changed_pixels": 2990,
+      "peak_local": 0.468,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "modal_occlusion-026-dc": {
+      "property": "modal_occlusion",
+      "base_truth": "yes",
+      "twin_truth": "no",
+      "changed_pixels": 876700,
+      "peak_local": 1.0,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "modal_occlusion-025-lc": {
+      "property": "modal_occlusion",
+      "base_truth": "yes",
+      "twin_truth": "no",
+      "changed_pixels": 875978,
+      "peak_local": 1.0,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "modal_occlusion-023-lc": {
+      "property": "modal_occlusion",
+      "base_truth": "yes",
+      "twin_truth": "no",
+      "changed_pixels": 874684,
+      "peak_local": 1.0,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "modal_occlusion-021-lc": {
+      "property": "modal_occlusion",
+      "base_truth": "yes",
+      "twin_truth": "no",
+      "changed_pixels": 875978,
+      "peak_local": 1.0,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "modal_occlusion-029-lc": {
+      "property": "modal_occlusion",
+      "base_truth": "yes",
+      "twin_truth": "no",
+      "changed_pixels": 875978,
+      "peak_local": 1.0,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "modal_occlusion-022-dc": {
+      "property": "modal_occlusion",
+      "base_truth": "yes",
+      "twin_truth": "no",
+      "changed_pixels": 876700,
+      "peak_local": 1.0,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "modal_occlusion-013-lc": {
+      "property": "modal_occlusion",
+      "base_truth": "yes",
+      "twin_truth": "no",
+      "changed_pixels": 874980,
+      "peak_local": 1.0,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "modal_occlusion-008-dc": {
+      "property": "modal_occlusion",
+      "base_truth": "yes",
+      "twin_truth": "no",
+      "changed_pixels": 875117,
+      "peak_local": 1.0,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "modal_occlusion-009-lc": {
+      "property": "modal_occlusion",
+      "base_truth": "yes",
+      "twin_truth": "no",
+      "changed_pixels": 874980,
+      "peak_local": 1.0,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "modal_occlusion-032-dc": {
+      "property": "modal_occlusion",
+      "base_truth": "yes",
+      "twin_truth": "no",
+      "changed_pixels": 875117,
+      "peak_local": 1.0,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "scroll_dependence-027-lc": {
+      "property": "scroll_dependence",
+      "base_truth": "yes",
+      "twin_truth": "no",
+      "changed_pixels": 30111,
+      "peak_local": 0.7212,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "scroll_dependence-029-lc": {
+      "property": "scroll_dependence",
+      "base_truth": "yes",
+      "twin_truth": "no",
+      "changed_pixels": 28654,
+      "peak_local": 0.728,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "scroll_dependence-011-lc": {
+      "property": "scroll_dependence",
+      "base_truth": "yes",
+      "twin_truth": "no",
+      "changed_pixels": 30111,
+      "peak_local": 0.7212,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "scroll_dependence-013-lc": {
+      "property": "scroll_dependence",
+      "base_truth": "yes",
+      "twin_truth": "no",
+      "changed_pixels": 28654,
+      "peak_local": 0.728,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "scroll_dependence-021-lc": {
+      "property": "scroll_dependence",
+      "base_truth": "yes",
+      "twin_truth": "no",
+      "changed_pixels": 28654,
+      "peak_local": 0.728,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "scroll_dependence-035-lc": {
+      "property": "scroll_dependence",
+      "base_truth": "yes",
+      "twin_truth": "no",
+      "changed_pixels": 30111,
+      "peak_local": 0.7212,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "scroll_dependence-020-dc": {
+      "property": "scroll_dependence",
+      "base_truth": "yes",
+      "twin_truth": "no",
+      "changed_pixels": 15922,
+      "peak_local": 0.7393,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "scroll_dependence-009-lc": {
+      "property": "scroll_dependence",
+      "base_truth": "yes",
+      "twin_truth": "no",
+      "changed_pixels": 28654,
+      "peak_local": 0.728,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "scroll_dependence-015-lc": {
+      "property": "scroll_dependence",
+      "base_truth": "yes",
+      "twin_truth": "no",
+      "changed_pixels": 30111,
+      "peak_local": 0.7212,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "scroll_dependence-025-lc": {
+      "property": "scroll_dependence",
+      "base_truth": "yes",
+      "twin_truth": "no",
+      "changed_pixels": 28654,
+      "peak_local": 0.728,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "selection_state-026-dc": {
+      "property": "selection_state",
+      "base_truth": "team",
+      "twin_truth": "audit",
+      "changed_pixels": 3350,
+      "peak_local": 0.4243,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "selection_state-014-dc": {
+      "property": "selection_state",
+      "base_truth": "overview",
+      "twin_truth": "billing",
+      "changed_pixels": 4633,
+      "peak_local": 0.4463,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "selection_state-009-lc": {
+      "property": "selection_state",
+      "base_truth": "audit",
+      "twin_truth": "overview",
+      "changed_pixels": 4445,
+      "peak_local": 0.4441,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "selection_state-034-dc": {
+      "property": "selection_state",
+      "base_truth": "audit",
+      "twin_truth": "overview",
+      "changed_pixels": 4452,
+      "peak_local": 0.4463,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "selection_state-017-lc": {
+      "property": "selection_state",
+      "base_truth": "overview",
+      "twin_truth": "billing",
+      "changed_pixels": 4573,
+      "peak_local": 0.4441,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "selection_state-028-dc": {
+      "property": "selection_state",
+      "base_truth": "overview",
+      "twin_truth": "billing",
+      "changed_pixels": 4633,
+      "peak_local": 0.4463,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "selection_state-011-lc": {
+      "property": "selection_state",
+      "base_truth": "team",
+      "twin_truth": "audit",
+      "changed_pixels": 3339,
+      "peak_local": 0.4219,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "selection_state-020-dc": {
+      "property": "selection_state",
+      "base_truth": "billing",
+      "twin_truth": "team",
+      "changed_pixels": 3689,
+      "peak_local": 0.4456,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "selection_state-015-lc": {
+      "property": "selection_state",
+      "base_truth": "team",
+      "twin_truth": "audit",
+      "changed_pixels": 3339,
+      "peak_local": 0.4219,
+      "oracle_valid": 1,
+      "overlap": false
+    },
+    "selection_state-033-lc": {
+      "property": "selection_state",
+      "base_truth": "billing",
+      "twin_truth": "team",
+      "changed_pixels": 3674,
+      "peak_local": 0.4424,
+      "oracle_valid": 1,
+      "overlap": false
+    }
+  }
+}

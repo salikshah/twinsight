@@ -1,0 +1,731 @@
+{
+  "schema": "twinsight.audit.payload/1",
+  "dataset": "twinsight-v0.3",
+  "seed": 42,
+  "per_property": 10,
+  "overlap": 0,
+  "blinded": true,
+  "note": "Ground truth and property-level answers are withheld. Do not open the key until every sheet is returned.",
+  "pairs": [
+    {
+      "pair_id": "affordance_state-026-dc",
+      "property": "affordance_state",
+      "instruction": "Is the primary action button enabled right now? Answer yes or no.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/affordance_state-026-dc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/affordance_state-026-dc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "affordance_state-021-lc",
+      "property": "affordance_state",
+      "instruction": "Is the primary action button enabled right now? Answer yes or no.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/affordance_state-021-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/affordance_state-021-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "affordance_state-017-lc",
+      "property": "affordance_state",
+      "instruction": "Is the primary action button enabled right now? Answer yes or no.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/affordance_state-017-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/affordance_state-017-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "affordance_state-033-lc",
+      "property": "affordance_state",
+      "instruction": "Is the primary action button enabled right now? Answer yes or no.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/affordance_state-033-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/affordance_state-033-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "affordance_state-029-lc",
+      "property": "affordance_state",
+      "instruction": "Is the primary action button enabled right now? Answer yes or no.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/affordance_state-029-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/affordance_state-029-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "affordance_state-013-lc",
+      "property": "affordance_state",
+      "instruction": "Is the primary action button enabled right now? Answer yes or no.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/affordance_state-013-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/affordance_state-013-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "affordance_state-012-dc",
+      "property": "affordance_state",
+      "instruction": "Is the primary action button enabled right now? Answer yes or no.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/affordance_state-012-dc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/affordance_state-012-dc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "affordance_state-019-lc",
+      "property": "affordance_state",
+      "instruction": "Is the primary action button enabled right now? Answer yes or no.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/affordance_state-019-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/affordance_state-019-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "affordance_state-018-dc",
+      "property": "affordance_state",
+      "instruction": "Is the primary action button enabled right now? Answer yes or no.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/affordance_state-018-dc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/affordance_state-018-dc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "affordance_state-022-dc",
+      "property": "affordance_state",
+      "instruction": "Is the primary action button enabled right now? Answer yes or no.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/affordance_state-022-dc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/affordance_state-022-dc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "density_counting-021-lc",
+      "property": "density_counting",
+      "instruction": "How many data rows are visible in the table? Answer with a number.",
+      "ask": "data rows",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/density_counting-021-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/density_counting-021-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "density_counting-030-dc",
+      "property": "density_counting",
+      "instruction": "How many data rows are visible in the table? Answer with a number.",
+      "ask": "data rows",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/density_counting-030-dc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/density_counting-030-dc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "density_counting-022-dc",
+      "property": "density_counting",
+      "instruction": "How many data rows are visible in the table? Answer with a number.",
+      "ask": "data rows",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/density_counting-022-dc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/density_counting-022-dc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "density_counting-018-dc",
+      "property": "density_counting",
+      "instruction": "How many data rows are visible in the table? Answer with a number.",
+      "ask": "data rows",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/density_counting-018-dc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/density_counting-018-dc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "density_counting-023-lc",
+      "property": "density_counting",
+      "instruction": "How many data rows are visible in the table? Answer with a number.",
+      "ask": "data rows",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/density_counting-023-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/density_counting-023-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "density_counting-027-lc",
+      "property": "density_counting",
+      "instruction": "How many data rows are visible in the table? Answer with a number.",
+      "ask": "data rows",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/density_counting-027-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/density_counting-027-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "density_counting-024-dc",
+      "property": "density_counting",
+      "instruction": "How many data rows are visible in the table? Answer with a number.",
+      "ask": "data rows",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/density_counting-024-dc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/density_counting-024-dc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "density_counting-014-dc",
+      "property": "density_counting",
+      "instruction": "How many data rows are visible in the table? Answer with a number.",
+      "ask": "data rows",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/density_counting-014-dc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/density_counting-014-dc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "density_counting-033-lc",
+      "property": "density_counting",
+      "instruction": "How many data rows are visible in the table? Answer with a number.",
+      "ask": "data rows",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/density_counting-033-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/density_counting-033-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "density_counting-026-dc",
+      "property": "density_counting",
+      "instruction": "How many data rows are visible in the table? Answer with a number.",
+      "ask": "data rows",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/density_counting-026-dc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/density_counting-026-dc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "duplicate_label-020-dc",
+      "property": "duplicate_label",
+      "instruction": "Two controls share the same label. Which one will actually respond to a click? Answer first or second.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/duplicate_label-020-dc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/duplicate_label-020-dc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "duplicate_label-021-lc",
+      "property": "duplicate_label",
+      "instruction": "Two controls share the same label. Which one will actually respond to a click? Answer first or second.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/duplicate_label-021-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/duplicate_label-021-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "duplicate_label-031-lc",
+      "property": "duplicate_label",
+      "instruction": "Two controls share the same label. Which one will actually respond to a click? Answer first or second.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/duplicate_label-031-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/duplicate_label-031-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "duplicate_label-028-dc",
+      "property": "duplicate_label",
+      "instruction": "Two controls share the same label. Which one will actually respond to a click? Answer first or second.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/duplicate_label-028-dc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/duplicate_label-028-dc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "duplicate_label-007-lc",
+      "property": "duplicate_label",
+      "instruction": "Two controls share the same label. Which one will actually respond to a click? Answer first or second.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/duplicate_label-007-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/duplicate_label-007-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "duplicate_label-022-dc",
+      "property": "duplicate_label",
+      "instruction": "Two controls share the same label. Which one will actually respond to a click? Answer first or second.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/duplicate_label-022-dc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/duplicate_label-022-dc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "duplicate_label-015-lc",
+      "property": "duplicate_label",
+      "instruction": "Two controls share the same label. Which one will actually respond to a click? Answer first or second.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/duplicate_label-015-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/duplicate_label-015-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "duplicate_label-023-lc",
+      "property": "duplicate_label",
+      "instruction": "Two controls share the same label. Which one will actually respond to a click? Answer first or second.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/duplicate_label-023-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/duplicate_label-023-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "duplicate_label-034-dc",
+      "property": "duplicate_label",
+      "instruction": "Two controls share the same label. Which one will actually respond to a click? Answer first or second.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/duplicate_label-034-dc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/duplicate_label-034-dc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "duplicate_label-036-dc",
+      "property": "duplicate_label",
+      "instruction": "Two controls share the same label. Which one will actually respond to a click? Answer first or second.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/duplicate_label-036-dc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/duplicate_label-036-dc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "focus_state-035-lc",
+      "property": "focus_state",
+      "instruction": "Which input field currently holds keyboard focus? Answer with the field label.",
+      "ask": "input fields",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/focus_state-035-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/focus_state-035-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "focus_state-033-lc",
+      "property": "focus_state",
+      "instruction": "Which input field currently holds keyboard focus? Answer with the field label.",
+      "ask": "input fields",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/focus_state-033-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/focus_state-033-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "focus_state-007-lc",
+      "property": "focus_state",
+      "instruction": "Which input field currently holds keyboard focus? Answer with the field label.",
+      "ask": "input fields",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/focus_state-007-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/focus_state-007-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "focus_state-009-lc",
+      "property": "focus_state",
+      "instruction": "Which input field currently holds keyboard focus? Answer with the field label.",
+      "ask": "input fields",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/focus_state-009-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/focus_state-009-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "focus_state-020-dc",
+      "property": "focus_state",
+      "instruction": "Which input field currently holds keyboard focus? Answer with the field label.",
+      "ask": "input fields",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/focus_state-020-dc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/focus_state-020-dc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "focus_state-018-dc",
+      "property": "focus_state",
+      "instruction": "Which input field currently holds keyboard focus? Answer with the field label.",
+      "ask": "input fields",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/focus_state-018-dc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/focus_state-018-dc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "focus_state-023-lc",
+      "property": "focus_state",
+      "instruction": "Which input field currently holds keyboard focus? Answer with the field label.",
+      "ask": "input fields",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/focus_state-023-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/focus_state-023-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "focus_state-013-lc",
+      "property": "focus_state",
+      "instruction": "Which input field currently holds keyboard focus? Answer with the field label.",
+      "ask": "input fields",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/focus_state-013-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/focus_state-013-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "focus_state-025-lc",
+      "property": "focus_state",
+      "instruction": "Which input field currently holds keyboard focus? Answer with the field label.",
+      "ask": "input fields",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/focus_state-025-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/focus_state-025-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "focus_state-022-dc",
+      "property": "focus_state",
+      "instruction": "Which input field currently holds keyboard focus? Answer with the field label.",
+      "ask": "input fields",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/focus_state-022-dc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/focus_state-022-dc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "label_swap-032-dc",
+      "property": "label_swap",
+      "instruction": "What is the exact text on the primary action button? Answer with the label only.",
+      "ask": "primary action",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/label_swap-032-dc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/label_swap-032-dc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "label_swap-026-dc",
+      "property": "label_swap",
+      "instruction": "What is the exact text on the primary action button? Answer with the label only.",
+      "ask": "primary action",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/label_swap-026-dc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/label_swap-026-dc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "label_swap-016-dc",
+      "property": "label_swap",
+      "instruction": "What is the exact text on the primary action button? Answer with the label only.",
+      "ask": "primary action",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/label_swap-016-dc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/label_swap-016-dc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "label_swap-012-dc",
+      "property": "label_swap",
+      "instruction": "What is the exact text on the primary action button? Answer with the label only.",
+      "ask": "primary action",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/label_swap-012-dc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/label_swap-012-dc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "label_swap-029-lc",
+      "property": "label_swap",
+      "instruction": "What is the exact text on the primary action button? Answer with the label only.",
+      "ask": "primary action",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/label_swap-029-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/label_swap-029-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "label_swap-033-lc",
+      "property": "label_swap",
+      "instruction": "What is the exact text on the primary action button? Answer with the label only.",
+      "ask": "primary action",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/label_swap-033-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/label_swap-033-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "label_swap-010-dc",
+      "property": "label_swap",
+      "instruction": "What is the exact text on the primary action button? Answer with the label only.",
+      "ask": "primary action",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/label_swap-010-dc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/label_swap-010-dc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "label_swap-021-lc",
+      "property": "label_swap",
+      "instruction": "What is the exact text on the primary action button? Answer with the label only.",
+      "ask": "primary action",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/label_swap-021-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/label_swap-021-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "label_swap-013-lc",
+      "property": "label_swap",
+      "instruction": "What is the exact text on the primary action button? Answer with the label only.",
+      "ask": "primary action",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/label_swap-013-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/label_swap-013-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "label_swap-027-lc",
+      "property": "label_swap",
+      "instruction": "What is the exact text on the primary action button? Answer with the label only.",
+      "ask": "primary action",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/label_swap-027-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/label_swap-027-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "modal_occlusion-026-dc",
+      "property": "modal_occlusion",
+      "instruction": "Is the primary action button reachable by a click at this moment? Answer yes or no.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/modal_occlusion-026-dc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/modal_occlusion-026-dc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "modal_occlusion-025-lc",
+      "property": "modal_occlusion",
+      "instruction": "Is the primary action button reachable by a click at this moment? Answer yes or no.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/modal_occlusion-025-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/modal_occlusion-025-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "modal_occlusion-023-lc",
+      "property": "modal_occlusion",
+      "instruction": "Is the primary action button reachable by a click at this moment? Answer yes or no.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/modal_occlusion-023-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/modal_occlusion-023-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "modal_occlusion-021-lc",
+      "property": "modal_occlusion",
+      "instruction": "Is the primary action button reachable by a click at this moment? Answer yes or no.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/modal_occlusion-021-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/modal_occlusion-021-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "modal_occlusion-029-lc",
+      "property": "modal_occlusion",
+      "instruction": "Is the primary action button reachable by a click at this moment? Answer yes or no.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/modal_occlusion-029-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/modal_occlusion-029-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "modal_occlusion-022-dc",
+      "property": "modal_occlusion",
+      "instruction": "Is the primary action button reachable by a click at this moment? Answer yes or no.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/modal_occlusion-022-dc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/modal_occlusion-022-dc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "modal_occlusion-013-lc",
+      "property": "modal_occlusion",
+      "instruction": "Is the primary action button reachable by a click at this moment? Answer yes or no.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/modal_occlusion-013-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/modal_occlusion-013-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "modal_occlusion-008-dc",
+      "property": "modal_occlusion",
+      "instruction": "Is the primary action button reachable by a click at this moment? Answer yes or no.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/modal_occlusion-008-dc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/modal_occlusion-008-dc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "modal_occlusion-009-lc",
+      "property": "modal_occlusion",
+      "instruction": "Is the primary action button reachable by a click at this moment? Answer yes or no.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/modal_occlusion-009-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/modal_occlusion-009-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "modal_occlusion-032-dc",
+      "property": "modal_occlusion",
+      "instruction": "Is the primary action button reachable by a click at this moment? Answer yes or no.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/modal_occlusion-032-dc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/modal_occlusion-032-dc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "scroll_dependence-027-lc",
+      "property": "scroll_dependence",
+      "instruction": "Is the primary action button fully visible inside the current viewport? Answer yes or no.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/scroll_dependence-027-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/scroll_dependence-027-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "scroll_dependence-029-lc",
+      "property": "scroll_dependence",
+      "instruction": "Is the primary action button fully visible inside the current viewport? Answer yes or no.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/scroll_dependence-029-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/scroll_dependence-029-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "scroll_dependence-011-lc",
+      "property": "scroll_dependence",
+      "instruction": "Is the primary action button fully visible inside the current viewport? Answer yes or no.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/scroll_dependence-011-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/scroll_dependence-011-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "scroll_dependence-013-lc",
+      "property": "scroll_dependence",
+      "instruction": "Is the primary action button fully visible inside the current viewport? Answer yes or no.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/scroll_dependence-013-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/scroll_dependence-013-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "scroll_dependence-021-lc",
+      "property": "scroll_dependence",
+      "instruction": "Is the primary action button fully visible inside the current viewport? Answer yes or no.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/scroll_dependence-021-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/scroll_dependence-021-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "scroll_dependence-035-lc",
+      "property": "scroll_dependence",
+      "instruction": "Is the primary action button fully visible inside the current viewport? Answer yes or no.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/scroll_dependence-035-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/scroll_dependence-035-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "scroll_dependence-020-dc",
+      "property": "scroll_dependence",
+      "instruction": "Is the primary action button fully visible inside the current viewport? Answer yes or no.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/scroll_dependence-020-dc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/scroll_dependence-020-dc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "scroll_dependence-009-lc",
+      "property": "scroll_dependence",
+      "instruction": "Is the primary action button fully visible inside the current viewport? Answer yes or no.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/scroll_dependence-009-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/scroll_dependence-009-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "scroll_dependence-015-lc",
+      "property": "scroll_dependence",
+      "instruction": "Is the primary action button fully visible inside the current viewport? Answer yes or no.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/scroll_dependence-015-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/scroll_dependence-015-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "scroll_dependence-025-lc",
+      "property": "scroll_dependence",
+      "instruction": "Is the primary action button fully visible inside the current viewport? Answer yes or no.",
+      "ask": "Continue",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/scroll_dependence-025-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/scroll_dependence-025-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "selection_state-026-dc",
+      "property": "selection_state",
+      "instruction": "Which navigation tab is currently selected? Answer with the tab name.",
+      "ask": "navigation tabs",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/selection_state-026-dc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/selection_state-026-dc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "selection_state-014-dc",
+      "property": "selection_state",
+      "instruction": "Which navigation tab is currently selected? Answer with the tab name.",
+      "ask": "navigation tabs",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/selection_state-014-dc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/selection_state-014-dc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "selection_state-009-lc",
+      "property": "selection_state",
+      "instruction": "Which navigation tab is currently selected? Answer with the tab name.",
+      "ask": "navigation tabs",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/selection_state-009-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/selection_state-009-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "selection_state-034-dc",
+      "property": "selection_state",
+      "instruction": "Which navigation tab is currently selected? Answer with the tab name.",
+      "ask": "navigation tabs",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/selection_state-034-dc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/selection_state-034-dc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "selection_state-017-lc",
+      "property": "selection_state",
+      "instruction": "Which navigation tab is currently selected? Answer with the tab name.",
+      "ask": "navigation tabs",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/selection_state-017-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/selection_state-017-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "selection_state-028-dc",
+      "property": "selection_state",
+      "instruction": "Which navigation tab is currently selected? Answer with the tab name.",
+      "ask": "navigation tabs",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/selection_state-028-dc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/selection_state-028-dc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "selection_state-011-lc",
+      "property": "selection_state",
+      "instruction": "Which navigation tab is currently selected? Answer with the tab name.",
+      "ask": "navigation tabs",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/selection_state-011-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/selection_state-011-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "selection_state-020-dc",
+      "property": "selection_state",
+      "instruction": "Which navigation tab is currently selected? Answer with the tab name.",
+      "ask": "navigation tabs",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/selection_state-020-dc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/selection_state-020-dc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "selection_state-015-lc",
+      "property": "selection_state",
+      "instruction": "Which navigation tab is currently selected? Answer with the tab name.",
+      "ask": "navigation tabs",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/selection_state-015-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/selection_state-015-lc-t.png",
+      "overlap": false
+    },
+    {
+      "pair_id": "selection_state-033-lc",
+      "property": "selection_state",
+      "instruction": "Which navigation tab is currently selected? Answer with the tab name.",
+      "ask": "navigation tabs",
+      "base_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/selection_state-033-lc.png",
+      "twin_image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/selection_state-033-lc-t.png",
+      "overlap": false
+    }
+  ]
+}

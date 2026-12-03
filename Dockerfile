@@ -1,0 +1,37 @@
+# Determinism is a property of the container, not of the host. This pins the
+# browser build, the OS, the font set and the Python minor version, which is what
+# lets `validate` claim byte-identical renders and mean it.
+FROM mcr.microsoft.com/playwright/python:v1.65.3-noble
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \
+    TZ=UTC
+
+WORKDIR /app
+
+COPY pyproject.toml README.md ./
+COPY twinsight ./twinsight
+RUN pip install --no-cache-dir -e ".[dev]" \
+    && python -c "import twinsight, playwright; print('twinsight ok')"
+
+COPY tests ./tests
+
+# Fail the build if the pinned browser is missing or the page can reach a network.
+RUN python - <<'PY'
+from pathlib import Path
+from twinsight.generate.factory import make_base
+from twinsight.render.browser import Renderer
+spec = make_base("label_swap", 0, "light", "compact")
+with Renderer() as r:
+    dom = r.render(spec, Path("/tmp/smoke"), "smoke")
+assert dom["blocked_requests"] == [], "page attempted a network request"
+assert dom["viewport"] == {"w": 1280, "h": 720}, dom["viewport"]
+print("smoke render ok")
+PY
+
+RUN python -m pytest -q
+
+ENTRYPOINT ["python", "-m", "twinsight"]
+CMD ["--help"]

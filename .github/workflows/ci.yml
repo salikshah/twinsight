@@ -1,0 +1,95 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Fast feedback: no browser, no dataset, seconds.
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - run: python -m pytest -q --ignore=tests/test_render.py
+
+  # Determinism lives in the container: this job is the claim, not a likeness of it.
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build pinned image
+        run: docker build -t twinsight:ci .
+      - name: Full test suite inside the image
+        run: docker run --rm --entrypoint python twinsight:ci -m pytest -q
+      - name: Build a sample dataset inside the image
+        run: docker run --rm -v "$PWD/out:/app/datasets" twinsight:ci build --pairs 2 --out /app/datasets/ci
+      - name: Validation gates on the sample
+        run: |
+          docker run --rm -v "$PWD/out:/app/datasets" twinsight:ci \
+            validate --pairs 2 --dataset /app/datasets/ci --out /app/datasets/validation
+
+  # Regression gate. Runs offline against recorded predictions so forks and PRs
+  # without secrets still get a verdict; a paid run is opt-in.
+  gate:
+    runs-on: ubuntu-latest
+    needs: unit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - name: Offline regression gate (synthetic, no API key)
+        run: |
+          python -m twinsight run --run-name ci --synthetic grounded --controls
+          python -m twinsight gate --run-name ci --synthetic --baseline baselines/main.json
+      - name: Upload gate verdict
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate
+          path: |
+            reports/ci/gate.json
+            runs/ci/manifest.json
+          if-no-files-found: warn
+
+  # Real model sweep. Needs OPENROUTER_API_KEY and costs money, so it is manual
+  # and budget-capped rather than running on every push.
+  model-sweep:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -e ".[dev,api]"
+      - name: Render dataset
+        run: python -m twinsight build --pairs 30
+      - name: Sweep
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          python -m twinsight run --run-name sweep --controls --max-usd 40
+      - name: Gate against baseline
+        run: python -m twinsight gate --run-name sweep --baseline baselines/main.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sweep
+          path: reports/sweep/

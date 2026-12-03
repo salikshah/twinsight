@@ -1,0 +1,23 @@
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.pytest_cache/
+
+# Generated: every run, cache and validation output is rebuilt by the demo command.
+/runs/
+/reports/sweep/
+/reports/ci/
+/.tmp_sheet/
+
+# Live rating sessions write here; the committed demo sheet lives in reports/demo/audit.
+/audit/
+
+# Scratch from earlier runs: stale duplicates of reports/demo, kept out of the commit.
+# Delete when convenient: rm -rf datasets/twinsight-v0.2 reports/baseline reports/dryrun
+# reports/pilot reports/regressed2
+/datasets/twinsight-v0.2/
+/reports/baseline/
+/reports/dryrun/
+/reports/pilot/
+/reports/regressed2/
