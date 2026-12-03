@@ -67,6 +67,24 @@ class BudgetExceeded(RuntimeError):
     pass
 
 
+_RETRYABLE_NAMES = {"APIConnectionError", "APITimeoutError", "RateLimitError",
+                    "InternalServerError", "ServiceUnavailableError"}
+_RETRYABLE_TEXT = ("429", "rate limit", "timeout", "timed out", "connection",
+                   "500", "502", "503", "504")
+
+
+def _retryable(exc: Exception) -> bool:
+    """True for failures a retry can fix. A bad key, a bad request or a rejected
+    model fails at once instead of spending the budget three times over."""
+    status = getattr(exc, "status_code", None) or getattr(exc, "status", None)
+    if isinstance(status, int):
+        return status in {408, 409, 425, 429} or status >= 500
+    if type(exc).__name__ in _RETRYABLE_NAMES:
+        return True
+    text = str(exc).lower()
+    return any(token in text for token in _RETRYABLE_TEXT)
+
+
 def _cache_key(tier: Tier, prompt: str, image_bytes: bytes) -> str:
     h = hashlib.sha256()
     h.update(tier.label.encode())
@@ -138,11 +156,15 @@ class Runner:
         for attempt in range(self.retries):
             try:
                 return client.chat.completions.create(**body).model_dump()
-            except Exception as exc:  # noqa: BLE001 - surfaced in the record
+            except Exception as exc:  # noqa: BLE001 - re-raised below with the tier
                 last = exc
+                if not _retryable(exc) or attempt == self.retries - 1:
+                    break
                 if self.retry_sleep:
                     time.sleep(self.retry_sleep * (attempt + 1))
-        raise RuntimeError(f"{tier.model} failed after {self.retries} attempts: {last}")
+        tries = attempt + 1
+        raise RuntimeError(f"{tier.model} failed after {tries} "
+                           f"attempt{'s' if tries != 1 else ''}: {last}")
 
     def ask(self, tier: Tier, task: dict) -> dict:
         if self.max_usd is not None and self.spent_usd >= self.max_usd:

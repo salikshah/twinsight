@@ -1,7 +1,8 @@
 # TwinSight — demo storyboard
 
 A ~2:40 screen recording anyone can follow, including a judge who has never run a
-benchmark. It opens on the idea, not on setup. Seven shots, fourteen stills.
+benchmark. It opens on the idea, not on setup. Eight shots (the last reuses shot
+1's still), fourteen stills.
 
 - **Who it is for:** an Innodata judge (or engineer) watching once, with no key and no
   prior context.

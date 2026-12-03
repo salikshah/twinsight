@@ -125,3 +125,25 @@ def test_zero_usage_is_treated_as_missing(tmp_path, task):
     fake = Flaky(0, Exception(), _payload(usage={}))
     rec = _runner(tmp_path, fake).ask(TIERS["frontier_anthropic"], task)
     assert integrity([rec])["missing_usage"] == 1
+
+
+def test_a_fatal_error_is_not_retried(tmp_path, task):
+    """A bad key will not fix itself: one call, then fail."""
+    fake = Flaky(99, Exception("401 invalid api key"))
+    r = _runner(tmp_path, fake, retries=3)
+    with pytest.raises(RuntimeError, match="failed after 1 attempt"):
+        r.ask(TIERS["frontier_anthropic"], task)
+    assert fake.calls == 1
+
+
+def test_no_sleep_after_the_final_attempt(tmp_path, task, monkeypatch):
+    import twinsight.runner.client as client_mod
+    slept: list[float] = []
+    monkeypatch.setattr(client_mod.time, "sleep", lambda s: slept.append(s))
+    fake = Flaky(99, Exception("503 service unavailable"))
+    r = Runner(tmp_path / "cache", api_key="test", client_factory=lambda: fake,
+               retries=3, retry_sleep=1.0)
+    with pytest.raises(RuntimeError, match="failed after 3 attempts"):
+        r.ask(TIERS["frontier_anthropic"], task)
+    assert fake.calls == 3
+    assert slept == [1.0, 2.0]

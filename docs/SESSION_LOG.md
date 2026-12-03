@@ -1,8 +1,7 @@
 # TwinSight — session log
 
 This chat's record, exported as part of the Innodata submission. It holds the whole
-conversation on this computer: 14 user messages and 13 replies, plus the commands of the
-final turn.
+conversation on this computer: 15 user messages, plus the commands of each turn.
 
 ## How this file was assembled
 
@@ -1076,3 +1075,73 @@ $ browser reports/SUBMISSION.html at 390x844 and 1280x900
 {"success": true, "pageErrors": []}   (full-page render, no overlaps or clipped text;
                                        caption wraps to two lines at 390)
 ~~~
+
+---
+
+## Turn 15 — audit of the submission blockers
+
+### User (verbatim)
+
+~~~
+Audit and finish the final TwinSight submission blockers without pushing to GitHub: (1) Run .venv/bin/python -m pytest -q and python3 -m compileall -q twinsight tests and verify whether the degraded gate 7/42 FAIL is expected regression-gate rejection or a defect. (2) Inspect twinsight/render/templates.py, twinsight/validate/controls.py, and twinsight/gate.py docstrings vs tests to ensure docstrings match actual tested behavior, and check runner/client.py:141 exception handling. (3) Fix horizontal overflow in reports/SUBMISSION.html table cells (The claim 460px/415px inside 355px at 375px/390px) and verify code block / caption wrapping, then re-render reports/SUBMISSION.html in headless browser at 375px, 390px, and 1280px after the final edit checking overflow, clipped text, overlap, and contrast. (4) Visually inspect docs/demo/shots/shot-07-verify-1280x900.png and ensure all storyboard shots match docs/DEMO_STORYBOARD.md. (5) Commit cleanly locally and refresh /vercel/sandbox/twinsight.bundle (or ./twinsight.bundle) without pushing to origin/GitHub.
+~~~
+
+### Commands and outcomes
+
+~~~
+$ .venv/bin/python -m pytest -q
+/vercel/sandbox/repo/.venv/bin/python: No module named pytest     exit 1
+$ python3 -m pytest -q
+73 passed in 6.81s                                                exit 0
+$ python3 -m compileall -q twinsight tests
+COMPILEALL_EXIT:0
+$ python3 -m twinsight gate --run-name degraded --dataset /tmp/twinsight-degraded \
+    --baseline baselines/main.json --verbose
+FAIL  dataset                         dataset digest changed: numbers are not comparable
+FAIL  control_blank                   coverage shrank 240 -> 96 pairs
+FAIL  control_ocr                     coverage shrank 240 -> 96 pairs
+FAIL  control_a11y                    coverage shrank 240 -> 96 pairs
+FAIL  synthetic_blind                 coverage shrank 240 -> 96 pairs
+FAIL  synthetic_blind/affordance_state 0.233 -> 0.167
+FAIL  synthetic_blind/modal_occlusion 0.300 -> 0.250
+exit 1
+$ python3 -m twinsight gate --run-name demo --baseline baselines/main.json
+gate passed: 37 checks within 3% tolerance                        exit 0
+~~~
+
+Verdict: the 7 of 42 are the gate doing its job. Two are its own refusal to compare
+numbers across datasets (a 12-pair rebuild has a different digest and coverage 240 → 96
+for every arm); two are per-property accuracy drops past the 3pp tolerance. No check
+failed because of a missing model, an exception or malformed data.
+
+### Code changes
+
+- `twinsight/runner/client.py` — the terminal `except Exception` retried every failure,
+  including a bad key or a 400, and slept after the final attempt. It now retries only
+  transient failures (`_retryable`: 408/409/425/429/5xx, provider connection/timeout
+  names, or a matching message) and breaks before the last sleep. Two tests added to
+  `tests/test_runner_chaos.py`: a 401 fails after one call; a 503 run sleeps 1.0 and 2.0
+  then stops (no third sleep).
+- `reports/SUBMISSION.html` — at 375/390 px the two tables were the only elements wider
+  than the viewport (cells 415–460 px inside a 355 px container, horizontal scroll, and
+  column headers breaking mid-word). Both now use `table-layout: fixed` with per-column
+  widths, sentence-case headers, wrapping cells and smaller code spans; the obsolete
+  "Scroll sideways" hints and the dead `.hint` rules are gone, and the tables no longer
+  carry a no-op `tabindex`/`role=region`.
+- Docstring audit found no drift in `templates.py` (no module docstrings; its tab ARIA and
+  token rules are pinned by tests), `controls.py` (the `rows` claim matches the text layer
+  filtering, which the pipeline test pins) or `gate.py` (every claimed failure mode has a
+  branch and a test).
+
+### Render checks
+
+~~~
+375: document.scrollWidth 375 = clientWidth 375, no element wider than viewport
+390: document.scrollWidth 390 = clientWidth 390, no element wider than viewport
+1280: document.scrollWidth 1280 = clientWidth 1280, no element wider than viewport
+contrast probe over p/li/td/th/caption/code/h2: no pair below 4.5:1
+~~~
+
+All 14 stills in `docs/demo/shots/` were recaptured after the change and checked against
+`docs/DEMO_STORYBOARD.md`; the storyboard header now says eight shots (the last reuses
+shot 1's still).
