@@ -4,8 +4,6 @@ import json
 import re
 from pathlib import Path
 
-import pytest
-
 from twinsight.generate.factory import PROPERTIES, make_base
 from twinsight.pipeline import _text_layer
 from twinsight.render.templates import render_html
