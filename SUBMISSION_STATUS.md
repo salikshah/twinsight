@@ -8,7 +8,7 @@ touched here (`STATUS` is untracked); 20 pre-existing modifications and `docker-
 committed.
 
 Bundle: `D:\Programs\Capy\workspace\worktrees\twinsight-cloud\twinsight.bundle`
-Remote: `salikshah/twinsight` (`PRIVATE`, empty `isEmpty: true` — awaiting explicit GitHub push + public visibility approval). Local commit on `main` holds the complete verified tree.
+Remote: `salikshah/twinsight` (`PRIVATE`, `main` @ `edacc82` pushed 4 Dec 2026 — ready to flip `PUBLIC` on submission day, 6 Dec 2026). Local commit on `main` holds the complete verified tree.
 
 Interpreter here: `py -3` = Python 3.13.0 (`C:\Users\ABC\AppData\Local\Programs\Python\Python313\python.exe`).
 The suite passes on 3.13.0 and on 3.11.2. The host interpreter does not have `imagehash`, so the parity gate
@@ -22,7 +22,7 @@ installs the full dependency set.
 | Docker appliance | `.dockerignore` and `Dockerfile` now carry `datasets/` and `baselines/`; new `docker-compose.yml` mounts `reports/`, `runs/`, `datasets/`, `baselines/` and defaults to the demo run | `docker compose run --rm twinsight all --pairs 30 --synthetic blind --run-name demo`; `docker build -t twinsight:ci .` asserts zero network and runs the suite in the image |
 | Audit sheet | `twinsight/audit/sheet.py` moved to a white Dirgha-style UI (`#ffffff` / `#fbfaf7`), cobalt `#1f4fd8` selection/progress, `TARGET` monospace chip, `keys 1/0 answer` | `reports/demo/audit/review_sheet.html` rebuilt: accent defined at line 7, footer at line 141; **5,258,079 bytes** |
 | Submission page | `reports/SUBMISSION.html` rebuilt as a pure-white Dirgha.ai editorial layout with a 240 / 8-of-8 / 37-of-37 / 73 KPI strip, inline SVG architecture diagram, inline SVG control-arm and overstatement charts, Docker Compose command, and `Evaluation Scope & Roadmap` | `reports/SUBMISSION.pdf` rebuilt (**213,644 bytes**, 16:52:32); `docs/demo/shots/` holds **14 stills** — seven at **1280×900**, seven at **390×844**; overflow checked at 375, 390 and 1280 px |
-| Demo video | White canvas, dedicated white subtitle bar, Beat 7 gate transcript at **37 checks**, Beat 8 `SCOPE & ROADMAP` | `D:\Programs\Capy\workspace\video\twinsight\twinsight-demo-final.mp4` — **6,633,945 bytes**, **170.33 s = 2:50.33**, 1920×1080, 30 fps, H.264 + AAC; VO track **168.68 s**; SRT written alongside |
+| Demo video | White canvas, dedicated white subtitle bar, Beat 7 gate transcript at **37 checks**, Beat 8 `SCOPE & ROADMAP` with re-recorded `heygen/heygen-voice-1-turbo:free` (`bram`) 44.1 kHz audio | `D:\Programs\Capy\workspace\video\twinsight\twinsight-demo-final.mp4` — **7,081,129 bytes**, **178.33 s = 2:58.33**, 1920×1080, 30 fps, H.264 + AAC; VO track **176.82 s**; SRT written alongside |
 | Cloud verification | `mlai cloud #2`: `validate` 8/8 PASS, `run` 1,920 predictions, `audit sample` 80 pairs with 0 invalid, `pytest` 73 passed, `gate` 37/37 PASS (cited; not re-executed here) | `reports/demo/gate.json` in this tree: `"status": "pass"`, `"counts": {"checks": 37, "failing": 0}`, `"integrity": {"n": 1920}`, digest `fd25f1b81c1f8095705ba48fbdc6254f` |
 
 ## Re-run here
@@ -44,14 +44,9 @@ Observed on the shipping tree: `73 passed in 25.50s`; pytest exit 0; compileall 
 
 ## Open items
 
-1. **Innodata Right of First Refusal (`B140` / `B149`):** **Accepted by Salik (4 Dec 2026)** — cleared for Track 2 submission once `salikshah/twinsight` is pushed publicly.
-2. **Remote:** `salikshah/twinsight` exists as an empty `PRIVATE` repo (`isEmpty: true`, hence `"Requested entity was not found"` before push); awaiting explicit push + public visibility flip.
-3. **Gate reproducibility.** `runs/` is not shipped, so a fresh clone must run the demo before the
-   37-check parity gate can execute. The committed `gate.json` and `baselines/main.json` are the record.
-4. **VO re-record.** The delivered `twinsight-vo-full.wav` is the track muxed into the MP4. `SCRIPT.md`,
-   the burned-in captions and the slides now read **37 checks** and **Evaluation Scope & Roadmap**; the
-   audio for those two beats was synthesized from the previous beat text, so a re-record of beats 7–8 is
-   the remaining step for spoken/caption parity. The Phase 1 metric label stays **SYNTHETIC**.
+1. **Innodata Right of First Refusal (`B140` / `B149`):** **Accepted by Salik (4 Dec 2026)** — cleared for Track 2 submission on 6 Dec 2026.
+2. **Remote & Public Flip Timing:** `salikshah/twinsight` (`PRIVATE`) holds the complete verified commit; flip `salikshah/twinsight` to `PUBLIC` on **6 Dec** right before submitting to Hack2Skill (`Prototype Submissions`, closes 6 Dec 23:59 IST).
+3. **Gate reproducibility:** `runs/` is not shipped, so a fresh clone must run the demo before the 37-check parity gate can execute. The committed `gate.json` and `baselines/main.json` are the record.
 
 ## Reproduce
 
