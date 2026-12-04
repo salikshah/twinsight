@@ -10,6 +10,20 @@ benchmark cannot see it at all.
 240 pairs, 480 rendered images, 8 properties, 30 pairs per property. Every image is
 synthetic: no customer data, no scraped screenshots.
 
+## The pipeline
+
+```mermaid
+flowchart LR
+  S["JSON UI spec<br/>4 archetypes · 8 properties"] --> M["Twin mutator<br/>one semantic flip per pair"]
+  M --> R["Dual-oracle render<br/>DOM geometry + spec truth"]
+  R --> G["8 verification gates<br/>determinism · zero network · pHash · M1–M5"]
+  G --> C["37-check CI gate<br/>baseline parity at 3pp"]
+  C --> O["reports/demo<br/>failure map · audit sheet · gallery"]
+```
+
+A pair is emitted only when both render passes complete, both truth paths agree, and
+the twin inverts the base answer. The gates reject the run rather than repair it.
+
 ## The insight
 
 Two design choices carry the benchmark, and both are cheap to verify.
@@ -43,11 +57,19 @@ pixels — and if the tree also failed there, the task itself would be unsound.
 
 ```bash
 python -m twinsight all --pairs 30 --synthetic blind --run-name demo
+
+# The same run in the pinned container; no host Playwright install.
+docker compose run --rm twinsight all --pairs 30 --synthetic blind --run-name demo
+
+# Build the container appliance offline:
+docker build -t twinsight:ci .
 ```
 
 Rebuilds the dataset from scratch, runs the eight gates, scores a synthetic
 stand-in plus all three control arms, and writes a complete bundle. About four
-minutes on a laptop; needs Chromium via Playwright, no network, no secrets.
+minutes on a laptop; needs Chromium via Playwright, no network, no secrets. The
+container pins the browser, OS, Python minor and font set, and `docker build` asserts
+zero network before it runs the suite.
 
 | Output | What a judge sees |
 |---|---|
@@ -192,36 +214,54 @@ key was available here. A live run compared against it fails on purpose at the
 synthetic/real check — record a live baseline first, as above.
 
 `Dockerfile` pins `mcr.microsoft.com/playwright/python:v1.65.3-noble` and asserts zero
-network during the build. `.github/workflows/ci.yml` runs a browserless unit job, the
-full suite plus build/validate in the image, an offline gate that needs no secrets, and
-a manual `--max-usd 40` sweep. No CI run has executed yet — this repository has no
-remote; the checks reported here were run locally.
+network during the build; `docker build -t twinsight:ci .` then runs the full 73-test
+suite inside the image. `docker compose run --rm twinsight ...` mounts `reports/`,
+`runs/`, `datasets/` and `baselines/`, so the bundle and baseline survive the
+container. `.github/workflows/ci.yml` runs a browserless unit job, the full suite plus
+build/validate in the image, an offline gate that needs no secrets, and a manual
+`--max-usd 40` sweep. No GitHub Actions run has executed yet; the checks reported here
+were run locally and in the cloud sandbox recorded in `SUBMISSION_STATUS.md`.
 
-## Limits
+## Evaluation Scope & Roadmap
 
-Stated plainly, because a benchmark that hides these is not usable.
+**Phase 1 — complete and reproducible offline.** The committed baseline is 240
+counterfactual pairs, 480 renders, four archetypes, eight properties, 8/8 pipeline
+gates, 37/37 CI regression checks and 73 passing tests, packaged as a Docker
+appliance. Every number in `reports/demo` is labelled **SYNTHETIC**: built-in
+stand-ins, not a model endpoint. Phase 1 proves the generator, the dual oracle, the
+controls and the gate. It does not score a VLM.
 
-- **No model numbers yet.** Everything in `reports/demo` is synthetic. The runner is
-  built and pinned, but no VLM has been scored here, so no claim about model ability
-  is made anywhere in this repository.
-- **No human ratings yet.** Ground truth is machine-derived and cross-checked; no
-  person has audited a sheet. κ is unmeasured.
-- **Two of eight properties are text-answerable** (see the OCR shortcut above). Overall
-  accuracy mixes pixel-decided and text-decided items unless split.
-- **One viewport, one locale, LTR only** — 1280×720 at DSF 1. `validate` refuses other
-  viewports rather than render boxes that silently stop matching image pixels. Mobile,
-  high-DPI and i18n are uncovered.
-- **Four synthetic archetypes**, not real products. Variety is limited by construction,
-  and a model tuned to this look would be flattered.
+What Phase 1 covers, exactly:
+
+- **Two of eight properties are text-answerable** — `label_swap` and
+  `density_counting` (see the OCR shortcut above). Overall accuracy mixes
+  pixel-decided and text-decided items unless split.
+- **One viewport, one locale, LTR only** — 1280×720 at DSF 1. `validate` refuses
+  other viewports rather than render boxes that silently stop matching image pixels.
+  Mobile, high-DPI and i18n are Phase 3 work, not Phase 1 claims.
+- **Four synthetic archetypes**, not real products. Variety is limited by
+  construction, and a model tuned to this look would be flattered.
 - **Per-property intervals are wide at 30 pairs** — about ±11pp at the extremes and
-  ±18pp at 50%. Do not read smaller differences as signal; the Wilson intervals in the
-  report say the same thing.
+  ±18pp at 50%. Do not read smaller differences as signal; the Wilson intervals in
+  the report say the same thing.
 - **The a11y oracle is not a grader for models.** It reads a privileged channel a VLM
   does not get; it bounds the task set, it does not compete on it.
 - **The stimulus tabs expose `role=tab`/`aria-selected` but nothing switches panels.**
   That is deliberate for a static stimulus: every tab stays in the tab order so a
   keyboard user can inspect it, and no key handler pretends to do something it does
   not.
+- **No human κ in Phase 1.** The audit harness samples 80 pairs and scores agreement;
+  no ratings have been returned, so κ is unmeasured.
+
+**Phase 2 — pinned frontier sweep.** Score three to five frontier multimodal models
+through the provider-pinned runner (`allow_fallbacks: false`, `--max-usd 40`), publish
+split pixel-versus-text accuracy, and keep every result in its own `reports/live`
+bundle. No model claim is made until this sweep lands.
+
+**Phase 3 — scale and κ.** Collect multi-rater annotations on the 80-pair audit sheet
+for Cohen's κ calibration, then widen rendering to mobile viewports, additional
+locales and RTL. Those are the three things standing between the harness and a
+publishable dataset.
 
 ## Layout
 

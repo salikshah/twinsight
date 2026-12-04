@@ -4,6 +4,8 @@
 semantic property flipped, so a model that answers from visual habit is caught by the
 pair instead of being credited for it.
 
+**Verified in this build:** 240 counterfactual pairs · 8/8 verification gates · 37-check CI regression gate · one offline command, host or Docker.
+
 ## The problem it solves
 
 GUI-agent benchmarks mostly show one screenshot per question. A model that has learned
@@ -40,11 +42,13 @@ the unpaired number is an exact re-scoring rather than a simulated weaker model,
 | Claim | Status |
 |---|---|
 | 240 pairs, two independent truth paths agree on every pair | verified in this build |
-| Eight gates (determinism, zero network, perceptual separation, five mutation tests) | all PASS |
+| Eight gates (determinism, zero network, perceptual separation, five mutation tests) | 8/8 PASS |
 | Three control arms match pre-registered fingerprints | PASS, printed in the report |
-| Regression gate on the committed baseline | 37 checks, PASS at 3% tolerance |
-| Real model scores | **not measured** — needs an OpenRouter key |
-| Human audit κ | **not measured** — no ratings returned yet |
+| Regression gate on the committed baseline | 37/37 checks, PASS at 3% tolerance |
+| Test suite | 73 passed, offline |
+| Docker appliance | `docker build -t twinsight:ci .` builds and runs the suite with zero network |
+| Real model scores | **not measured in Phase 1** — needs an OpenRouter key |
+| Human audit κ | **not measured in Phase 1** — no ratings returned yet |
 
 Every number in the committed bundle comes from a run labelled **SYNTHETIC**: built-in
 stand-ins, not a model endpoint. Synthetic and live results are never mixed in one file,
@@ -54,6 +58,12 @@ and no claim about model ability is made anywhere in the repository.
 
 ```bash
 python -m twinsight all --pairs 30 --synthetic blind --run-name demo
+
+# Same run in the pinned container, no host Playwright install:
+docker compose run --rm twinsight all --pairs 30 --synthetic blind --run-name demo
+
+# Build the appliance and run all 73 tests inside it:
+docker build -t twinsight:ci .
 ```
 
 Then open:
@@ -61,6 +71,13 @@ Then open:
 - `reports/demo/failure_map.md` — headline, controls, per-property rates, unpaired ablation
 - `reports/demo/audit/review_sheet.html` — the 80-pair human-audit sheet, images embedded
 - `reports/demo/gallery/` — base/twin pairs side by side with the changed element marked
+
+The regression gate runs against the committed baseline and exits non-zero on drift:
+
+```bash
+python -m twinsight gate --run-name demo --dataset datasets/twinsight-v0.3 --baseline baselines/main.json
+# gate passed: 37 checks within 3% tolerance
+```
 
 With a key:
 
@@ -78,16 +95,24 @@ cost. The human-audit layer sits on top of that — a stratified sheet, agreemen
 and a κ gate — and the regression gate makes the whole thing usable as a CI check for
 UI agents rather than a one-off leaderboard.
 
-## Limits
+## Evaluation Scope & Roadmap
 
-Two of eight properties are text-answerable. One viewport (1280×720, DSF 1), one
-locale, LTR only. Four synthetic archetypes, not real products. Per-property intervals
-are ±11–18pp at 30 pairs. No model numbers and no human κ yet. The stimulus tabs expose `role=tab` and
-`aria-selected` but nothing switches panels, because a static stimulus should not
-pretend to behaviour it does not have.
+**Phase 1 — complete: deterministic baseline.** 240 counterfactual pairs across four UI
+archetypes at 1280×720 LTR, a dual DOM/spec oracle, 8/8 pipeline gates, a 37-check CI
+regression gate, 73 passing tests, and a Docker appliance that reproduces the run
+offline. Phase 1 proves the harness. Its metrics are a **synthetic baseline**, not a
+model result.
 
-## Next
+The Phase 1 measurement boundary is explicit: two of eight properties are
+text-answerable; one viewport, one locale, LTR only; four synthetic archetypes; and
+per-property intervals of roughly ±11–18pp at 30 pairs. The accessibility oracle bounds
+the task set but does not compete with a VLM, and no human κ has been collected.
 
-Score 3–5 frontier models through the pinned runner (~$20–40), return 80 human ratings
-and publish κ, then widen to mobile viewports and a second locale — the three things
-standing between this harness and a publishable dataset.
+**Phase 2 — pinned frontier sweep.** Score three to five frontier multimodal models
+through the provider-pinned runner with `allow_fallbacks: false` and a `--max-usd 40`
+ceiling, publishing split pixel-versus-text accuracy per property. Every live result
+lands in its own `reports/live` bundle; no model claim is made before it does.
+
+**Phase 3 — scale and κ.** Collect multi-rater annotations on the 80-pair audit sheet
+for Cohen's κ calibration, then widen rendering to mobile viewports, additional locales
+and RTL. These are the remaining steps between this harness and a publishable dataset.

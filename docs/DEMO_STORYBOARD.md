@@ -1,8 +1,8 @@
 # TwinSight — demo storyboard
 
-A ~2:40 screen recording anyone can follow, including a judge who has never run a
-benchmark. It opens on the idea, not on setup. Eight shots (the last reuses shot
-1's still), fourteen stills.
+A ~2:50 screen recording anyone can follow, including a judge who has never run a
+benchmark. It opens on the idea, not on setup. Eight shots (shot 8 returns to the
+report page captured for shot 7), fourteen stills.
 
 - **Who it is for:** an Innodata judge (or engineer) watching once, with no key and no
   prior context.
@@ -115,14 +115,19 @@ not model results**, and the narration says so — never present them as a VLM s
   agents, not a leaderboard."
 - **Notice:** the gate fails loudly instead of printing a nicer report.
 
-## Shot 8 — 2:26–2:40 · Close
+## Shot 8 — 2:26–2:50 · Scope & roadmap
 
-- **On screen:** back to `docs/demo/shots/shot-01-pair-1280x900.png`.
-- **Say:** "TwinSight: state reading, not appearance. One property flipped per pair, an
-  accessibility oracle that proves the task is answerable, a published text shortcut,
-  and a gate that stops a regression. The repo runs offline in four minutes — link in
-  the submission."
-- **Notice:** the same two pictures we opened on, now meaning something.
+- **On screen:** `docs/demo/shots/shot-07-verify-1280x900.png` — the report page, with the
+  "Evaluation Scope & Roadmap" panel in frame.
+- **Say:** "Phase 1 is complete and reproducible offline: 240 pairs, eight pipeline
+  gates, a 37-check regression gate, 73 tests, and a Docker appliance that runs the whole
+  suite without a key. Phase 2 is a pinned sweep of three to five frontier VLMs, scored
+  with the same controls and a hard budget ceiling. Phase 3 adds multi-rater κ on the
+  80-pair audit sheet, then mobile viewports and RTL. Every number here is a synthetic
+  baseline until that sweep lands — and the scope sits on the page next to the evidence,
+  not in a footnote."
+- **Notice:** the roadmap names the next three deliverables, and the synthetic label
+  stays attached to every Phase 1 figure.
 
 ---
 

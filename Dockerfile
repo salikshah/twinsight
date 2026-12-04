@@ -11,8 +11,10 @@ ENV PYTHONUNBUFFERED=1 \
 
 WORKDIR /app
 
-COPY pyproject.toml README.md ./
+COPY pyproject.toml README.md DATA_CARD.md NOTICE ./
 COPY twinsight ./twinsight
+COPY baselines ./baselines
+COPY datasets ./datasets
 RUN pip install --no-cache-dir -e ".[dev]" \
     && python -c "import twinsight, playwright; print('twinsight ok')"
 
