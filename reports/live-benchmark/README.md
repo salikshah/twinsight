@@ -85,5 +85,4 @@ py -3 -m twinsight gate --run-name live-benchmark --dataset datasets/twinsight-v
 py -3 -m pytest tests/test_runner_chaos.py -q && py -3 -m twinsight report --run-name live-benchmark && py -3 -m twinsight gate --run-name live-benchmark --dataset datasets/twinsight-v0.3 --baseline baselines/live.json
 ```
 
-The API key is resolved in-process only (`$OPENROUTER_API_KEY`, else the
-local OpenCode credential store) and appears in no committed file.
+The API key is resolved in-process only (`$OPENROUTER_API_KEY` or configured local credentials) and appears in no committed file.

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-label="TwinSight live multi-model evaluation and zero-model control bounds">
+  <rect width="960" height="360" rx="8" fill="#f4efe4"/>
+  <rect x="0.5" y="0.5" width="959" height="359" rx="8" fill="none" stroke="#d8cdbc"/>
+
+  <circle cx="28" cy="26" r="4.5" fill="#963d2b"/>
+  <text x="42" y="30" font-family="'IBM Plex Mono', Consolas, monospace" font-size="11" font-weight="600" letter-spacing="0.8" fill="#433c34">TWINSIGHT · SINGLE-FRAME INFLATION VS COUNTERFACTUAL ACCURACY</text>
+  <text x="932" y="30" text-anchor="end" font-family="'IBM Plex Mono', Consolas, monospace" font-size="11" letter-spacing="0.8" fill="#665c4f">40 STRATIFIED PAIRS / MODEL · $0 TIER</text>
+  <line x1="24" y1="46" x2="936" y2="46" stroke="#d8cdbc" stroke-width="1"/>
+
+  <!-- Legend -->
+  <rect x="330" y="60" width="12" height="12" rx="2" fill="#d8cdbc"/>
+  <text x="348" y="70" font-family="'IBM Plex Mono', Consolas, monospace" font-size="10.5" fill="#433c34">SINGLE-FRAME SCORE</text>
+  <rect x="520" y="60" width="12" height="12" rx="2" fill="#191612"/>
+  <text x="538" y="70" font-family="'IBM Plex Mono', Consolas, monospace" font-size="10.5" fill="#191612">PAIRED SCORE (BOTH FRAMES)</text>
+  <rect x="742" y="60" width="12" height="12" rx="2" fill="#963d2b"/>
+  <text x="760" y="70" font-family="'IBM Plex Mono', Consolas, monospace" font-size="10.5" fill="#963d2b">EXPOSED STATE GAP</text>
+
+  <!-- Row 1: Super VL -->
+  <text x="24" y="106" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#191612">nvidia/nemotron-3.5-super-vl:free</text>
+  <text x="24" y="124" font-family="'IBM Plex Mono', Consolas, monospace" font-size="10.5" fill="#665c4f">100% 1-frame -&gt; 85% paired (-15 pp)</text>
+  <rect x="330" y="96" width="380" height="22" rx="3" fill="#e2d8c5"/>
+  <rect x="330" y="96" width="323" height="22" rx="3" fill="#191612"/>
+  <rect x="653" y="96" width="57" height="22" rx="3" fill="#963d2b"/>
+  <text x="724" y="111" font-family="'IBM Plex Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#963d2b">affordance: 100% -&gt; 0%</text>
+
+  <!-- Row 2: Nano Omni -->
+  <text x="24" y="162" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#191612">nvidia/nemotron-3-nano-omni-30b:free</text>
+  <text x="24" y="180" font-family="'IBM Plex Mono', Consolas, monospace" font-size="10.5" fill="#665c4f">100% 1-frame -&gt; 88% paired (-12 pp)</text>
+  <rect x="330" y="152" width="380" height="22" rx="3" fill="#e2d8c5"/>
+  <rect x="330" y="152" width="334" height="22" rx="3" fill="#191612"/>
+  <rect x="664" y="152" width="46" height="22" rx="3" fill="#963d2b"/>
+  <text x="724" y="167" font-family="'IBM Plex Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#963d2b">scroll clip: 100% -&gt; 40%</text>
+
+  <!-- Row 3: Particle 1 -->
+  <text x="24" y="218" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#191612">particle-ai/particle-1:free</text>
+  <text x="24" y="236" font-family="'IBM Plex Mono', Consolas, monospace" font-size="10.5" fill="#665c4f">98% 1-frame · 98% paired</text>
+  <rect x="330" y="208" width="380" height="22" rx="3" fill="#e2d8c5"/>
+  <rect x="330" y="208" width="372" height="22" rx="3" fill="#c89d54"/>
+  <text x="724" y="223" font-family="'IBM Plex Mono', Consolas, monospace" font-size="11.5" font-weight="600" fill="#433c34">focus_state: 80% (4/5)</text>
+
+  <!-- Zero-model controls footer panel -->
+  <line x1="24" y1="262" x2="936" y2="262" stroke="#d8cdbc" stroke-width="1"/>
+  <text x="24" y="286" font-family="'IBM Plex Mono', Consolas, monospace" font-size="10.5" font-weight="600" fill="#665c4f">ZERO-MODEL CONTROLS (240 OFFLINE PAIRS · SEPARATE PROVENANCE)</text>
+
+  <rect x="24" y="298" width="292" height="42" rx="4" fill="#fbf9f4" stroke="#d8cdbc"/>
+  <text x="38" y="324" font-family="'IBM Plex Mono', Consolas, monospace" font-size="11" fill="#191612">control_a11y · 62.5% (blind on pixel tasks)</text>
+
+  <rect x="334" y="298" width="292" height="42" rx="4" fill="#fbf9f4" stroke="#963d2b"/>
+  <text x="348" y="324" font-family="'IBM Plex Mono', Consolas, monospace" font-size="11" fill="#963d2b">control_ocr · 25% (100% counting/labels)</text>
+
+  <rect x="644" y="298" width="292" height="42" rx="4" fill="#fbf9f4" stroke="#d8cdbc"/>
+  <text x="658" y="324" font-family="'IBM Plex Mono', Consolas, monospace" font-size="11" fill="#433c34">control_blank · 0% (zero label leakage)</text>
+</svg>
