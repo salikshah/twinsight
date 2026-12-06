@@ -106,8 +106,12 @@ def test_budget_stops_before_the_call_and_keeps_cache(tmp_path, task):
     r = _runner(tmp_path, fake, max_usd=0.5)
     r.ask(TIERS["frontier_anthropic"], task)          # ~$1.81, over budget
     assert r.estimated_usd > 0.5
+    # A cached result stays free (CLI contract); only a new call is blocked.
+    assert r.ask(TIERS["frontier_anthropic"], task)["cached"] is True
+    other = tmp_path / "y.png"
+    other.write_bytes(b"different-image-bytes")
     with pytest.raises(BudgetExceeded):
-        r.ask(TIERS["frontier_anthropic"], dict(task, id="t2"))
+        r.ask(TIERS["frontier_anthropic"], dict(task, id="t2", image=str(other)))
     assert len(list((tmp_path / "cache").glob("*.json"))) == 1
 
 

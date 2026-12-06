@@ -121,21 +121,21 @@ TEMPLATE = Template(r"""<!doctype html>
   <div class="rubric">
     <div class="q" role="group" aria-labelledby="q1-label">
       <span id="q1-label">Q1 — Do both screenshots show the same screen at the same size?</span>
-      <div class="q-btns"><button data-q="q1" data-v="1" aria-pressed="false">Yes</button><button data-q="q1"
-        data-v="0" aria-pressed="false">No</button></div></div>
+      <div class="q-btns"><button data-q="q1" data-v="1" aria-pressed="false" aria-label="Q1 — Yes">Yes</button><button data-q="q1"
+        data-v="0" aria-pressed="false" aria-label="Q1 — No">No</button></div></div>
     <div class="q" role="group" aria-labelledby="q2-label">
-      <span id="q2-label">Q2 — Does the visible difference between A and B unambiguously support
-      the stated answer?</span>
-      <div class="q-btns"><button data-q="q2" data-v="1" aria-pressed="false">Yes</button><button data-q="q2"
-        data-v="0" aria-pressed="false">No</button></div></div>
+      <span id="q2-label">Q2 — Does the visible difference between A and B unambiguously change
+      the answer?</span>
+      <div class="q-btns"><button data-q="q2" data-v="1" aria-pressed="false" aria-label="Q2 — Yes">Yes</button><button data-q="q2"
+        data-v="0" aria-pressed="false" aria-label="Q2 — No">No</button></div></div>
     <div class="q" role="group" aria-labelledby="q3-label">
       <span id="q3-label">Q3 — Is the target unambiguous — exactly one element matches?</span>
-      <div class="q-btns"><button data-q="q3" data-v="1" aria-pressed="false">Yes</button><button data-q="q3"
-        data-v="0" aria-pressed="false">No</button></div></div>
+      <div class="q-btns"><button data-q="q3" data-v="1" aria-pressed="false" aria-label="Q3 — Yes">Yes</button><button data-q="q3"
+        data-v="0" aria-pressed="false" aria-label="Q3 — No">No</button></div></div>
   </div>
   <div class="row">
     <label class="field-label">Defect
-      <select id="defect">
+      <select id="defect" aria-label="Defect">
         <option>NONE</option><option>BLANK</option><option>CLIPPED</option>
         <option>OVERLAP</option><option>MISMATCH</option><option>OTHER</option>
       </select></label>
@@ -265,14 +265,30 @@ def _b64(path: Path) -> str:
     return "data:image/png;base64," + base64.b64encode(Path(path).read_bytes()).decode()
 
 
-def build(payload: dict, out: Path, limit: int | None = None) -> Path:
+def build(payload: dict, out: Path, limit: int | None = None,
+          dataset_dir: Path | None = None) -> Path:
     pairs = payload["pairs"][:limit] if limit else payload["pairs"]
+
+    def _resolve(raw) -> Path:
+        p = Path(raw)
+        if p.is_absolute():
+            return p
+        candidates = []
+        if dataset_dir:
+            candidates.append(Path(dataset_dir) / p)
+        candidates.append(Path.cwd() / p)
+        candidates.append(Path("datasets") / str(payload.get("dataset", "")) / p)
+        for c in candidates:
+            if c.exists():
+                return c
+        return candidates[0]
+
     embedded = [{
         "pair_id": p["pair_id"],
-        "instruction": html.escape(p["instruction"]),
-        "ask": html.escape(str(p.get("ask", ""))),
-        "a": _b64(Path(p["base_image"])),
-        "b": _b64(Path(p["twin_image"])),
+        "instruction": p["instruction"],
+        "ask": str(p.get("ask", "")),
+        "a": _b64(_resolve(p["base_image"])),
+        "b": _b64(_resolve(p["twin_image"])),
     } for p in pairs]
     doc = TEMPLATE.substitute(
         n=len(embedded),

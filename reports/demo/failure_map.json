@@ -209,14 +209,7 @@
         "mcnemar_p": 1.0
       }
     },
-    "sdt": {
-      "d_prime": 0.0,
-      "criterion": 2.54,
-      "hit_rate": 0.005,
-      "false_alarm_rate": 0.005,
-      "n_positive": 90,
-      "n_negative": 90
-    },
+    "sdt": null,
     "guardrails": [
       "Never assume a primary action is live: re-read its disabled state before clicking, and expect a stale screenshot to be wrong.",
       "Re-check occlusion after opening a dialog: the same button can be present and unreachable, and a hit test beats a bounding box.",
@@ -509,14 +502,7 @@
         "mcnemar_p": 1.0
       }
     },
-    "sdt": {
-      "d_prime": 0.0,
-      "criterion": 2.54,
-      "hit_rate": 0.005,
-      "false_alarm_rate": 0.005,
-      "n_positive": 90,
-      "n_negative": 90
-    },
+    "sdt": null,
     "guardrails": [
       "Never assume a primary action is live: re-read its disabled state before clicking, and expect a stale screenshot to be wrong.",
       "Re-check occlusion after opening a dialog: the same button can be present and unreachable, and a hit test beats a bounding box.",
@@ -809,12 +795,12 @@
       }
     },
     "sdt": {
-      "d_prime": 2.114,
-      "criterion": 1.483,
-      "hit_rate": 0.335,
-      "false_alarm_rate": 0.005,
-      "n_positive": 90,
-      "n_negative": 90
+      "d_prime": 4.279,
+      "criterion": -0.0,
+      "hit_rate": 0.984,
+      "false_alarm_rate": 0.016,
+      "n_positive": 30,
+      "n_negative": 30
     },
     "guardrails": [
       "Re-check occlusion after opening a dialog: the same button can be present and unreachable, and a hit test beats a bounding box.",

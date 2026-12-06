@@ -9,9 +9,9 @@
       "kind": "secondary",
       "text": "Help",
       "bbox": {
-        "x": 1195,
+        "x": 1195.65625,
         "y": 6.5,
-        "w": 65,
+        "w": 64.34375,
         "h": 38
       },
       "in_viewport": true,
@@ -25,9 +25,9 @@
       "kind": "primary",
       "text": "Continue",
       "bbox": {
-        "x": 37,
-        "y": 645,
-        "w": 97,
+        "x": 337,
+        "y": 479,
+        "w": 94.65625,
         "h": 38
       },
       "in_viewport": true,
@@ -41,9 +41,9 @@
       "kind": "secondary",
       "text": "Cancel",
       "bbox": {
-        "x": 142,
-        "y": 645,
-        "w": 81,
+        "x": 439.65625,
+        "y": 479,
+        "w": 79.921875,
         "h": 38
       },
       "in_viewport": true,
@@ -85,14 +85,54 @@
       "enabled": true
     }
   ],
-  "fields": [],
+  "fields": [
+    {
+      "index": 0,
+      "label": "Role",
+      "bbox": {
+        "x": 337,
+        "y": 299,
+        "w": 606,
+        "h": 38
+      },
+      "in_viewport": true,
+      "focused": false,
+      "enabled": true
+    },
+    {
+      "index": 1,
+      "label": "Password",
+      "bbox": {
+        "x": 337,
+        "y": 365,
+        "w": 606,
+        "h": 38
+      },
+      "in_viewport": true,
+      "focused": false,
+      "enabled": true
+    },
+    {
+      "index": 2,
+      "label": "Phone",
+      "bbox": {
+        "x": 337,
+        "y": 431,
+        "w": 606,
+        "h": 38
+      },
+      "in_viewport": true,
+      "focused": false,
+      "enabled": true
+    }
+  ],
   "tabs": [
     {
       "index": 0,
       "text": "Overview",
       "selected": true,
       "bbox": {
-        "x": 132.203125,
+        "x": 134.40625,
         "y": 11,
         "w": 83.828125,
         "h": 29
@@ -103,7 +143,7 @@
       "text": "Billing",
       "selected": false,
       "bbox": {
-        "x": 220.03125,
+        "x": 222.234375,
         "y": 11,
         "w": 60.6875,
         "h": 29
@@ -114,7 +154,7 @@
       "text": "Team",
       "selected": false,
       "bbox": {
-        "x": 284.71875,
+        "x": 286.921875,
         "y": 11,
         "w": 57.796875,
         "h": 29
@@ -125,92 +165,14 @@
       "text": "Audit",
       "selected": false,
       "bbox": {
-        "x": 346.515625,
+        "x": 348.71875,
         "y": 11,
         "w": 55.640625,
         "h": 29
       }
     }
   ],
-  "rows": [
-    {
-      "index": 0,
-      "bbox": {
-        "x": 37,
-        "y": 147.5,
-        "w": 1206,
-        "h": 38
-      },
-      "in_viewport": true,
-      "visible_fraction": 1
-    },
-    {
-      "index": 1,
-      "bbox": {
-        "x": 37,
-        "y": 185.5,
-        "w": 1206,
-        "h": 38
-      },
-      "in_viewport": true,
-      "visible_fraction": 1
-    },
-    {
-      "index": 2,
-      "bbox": {
-        "x": 37,
-        "y": 223.5,
-        "w": 1206,
-        "h": 38
-      },
-      "in_viewport": true,
-      "visible_fraction": 1
-    },
-    {
-      "index": 3,
-      "bbox": {
-        "x": 37,
-        "y": 261.5,
-        "w": 1206,
-        "h": 38
-      },
-      "in_viewport": true,
-      "visible_fraction": 1
-    },
-    {
-      "index": 4,
-      "bbox": {
-        "x": 37,
-        "y": 299.5,
-        "w": 1206,
-        "h": 38
-      },
-      "in_viewport": true,
-      "visible_fraction": 1
-    },
-    {
-      "index": 5,
-      "bbox": {
-        "x": 37,
-        "y": 337.5,
-        "w": 1206,
-        "h": 38
-      },
-      "in_viewport": true,
-      "visible_fraction": 1
-    },
-    {
-      "index": 6,
-      "bbox": {
-        "x": 37,
-        "y": 375.5,
-        "w": 1206,
-        "h": 38
-      },
-      "in_viewport": true,
-      "visible_fraction": 1
-    }
-  ],
+  "rows": [],
   "modal": {
     "open": false,
     "bbox": {
@@ -221,9 +183,9 @@
     }
   },
   "focused": null,
-  "text": "Acme Console\nOverview\nBilling\nTeam\nAudit\nHelp\nCustomers\n#\tNAME\tSTATUS\n1\tContoso\tPaused\n2\tUmbrella\tActive\n3\tWonka\tActive\n4\tWayne\tPaused\n5\tHooli\tActive\n6\tVandelay\tActive\n7\tGlobex\tPaused\nContinue\nCancel",
+  "text": "Acme Console\nOverview\nBilling\nTeam\nAudit\nHelp\nSettings\nRole\nPassword\nPhone\nContinue\nCancel",
   "blocked_requests": [],
-  "aria": "- text: Acme Console\n- tablist \"Sections\":\n  - tab \"Overview\" [selected]\n  - tab \"Billing\"\n  - tab \"Team\"\n  - tab \"Audit\"\n- button \"Help\"\n- tabpanel \"Overview\":\n  - heading \"Customers\" [level=2]\n  - table:\n    - rowgroup:\n      - row \"# Name Status\":\n        - columnheader \"#\"\n        - columnheader \"Name\"\n        - columnheader \"Status\"\n    - rowgroup:\n      - row \"1 Contoso Paused\":\n        - cell \"1\"\n        - cell \"Contoso\"\n        - cell \"Paused\"\n      - row \"2 Umbrella Active\":\n        - cell \"2\"\n        - cell \"Umbrella\"\n        - cell \"Active\"\n      - row \"3 Wonka Active\":\n        - cell \"3\"\n        - cell \"Wonka\"\n        - cell \"Active\"\n      - row \"4 Wayne Paused\":\n        - cell \"4\"\n        - cell \"Wayne\"\n        - cell \"Paused\"\n      - row \"5 Hooli Active\":\n        - cell \"5\"\n        - cell \"Hooli\"\n        - cell \"Active\"\n      - row \"6 Vandelay Active\":\n        - cell \"6\"\n        - cell \"Vandelay\"\n        - cell \"Active\"\n      - row \"7 Globex Paused\":\n        - cell \"7\"\n        - cell \"Globex\"\n        - cell \"Paused\"\n  - button \"Continue\"\n  - button \"Cancel\"",
+  "aria": "- text: Acme Console\n- tablist \"Sections\":\n  - tab \"Overview\" [selected]\n  - tab \"Billing\"\n  - tab \"Team\"\n  - tab \"Audit\"\n- button \"Help\"\n- tabpanel \"Overview\":\n  - heading \"Settings\" [level=2]\n  - text: Role\n  - textbox \"Role\"\n  - text: Password\n  - textbox \"Password\"\n  - text: Phone\n  - textbox \"Phone\"\n  - button \"Continue\"\n  - button \"Cancel\"",
   "focus_name": null,
-  "image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/modal_occlusion-035-lc.png"
+  "image": "D:\\Programs\\Capy\\workspace\\worktrees\\twinsight-cloud\\repo\\datasets\\twinsight-v0.3\\images\\modal_occlusion-035-lc.png"
 }

@@ -18,6 +18,6 @@
     720
   ],
   "licence": "Apache-2.0",
-  "digest": "fd25f1b81c1f8095705ba48fbdc6254f",
+  "digest": "17a22379557792549c010551a00eb363",
   "renderer": "chromium (playwright 1.65.3), bundled Liberation Sans, zero network"
 }

@@ -33,7 +33,7 @@ def _task_row(base: Spec, twin: Spec, variant: str, spec: Spec, dom: dict, gt: s
         "pair_id": base.id,
         "property": spec.property,
         "variant": variant,
-        "image": dom["image"],
+        "image": f"images/{Path(dom['image']).name}",
         "image_size": [dom["viewport"]["w"], dom["viewport"]["h"]],
         "instruction": instruction,
         "answer_type": answer_type,

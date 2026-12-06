@@ -9,9 +9,9 @@
       "kind": "secondary",
       "text": "Help",
       "bbox": {
-        "x": 1210,
+        "x": 1209.828125,
         "y": 11,
-        "w": 50,
+        "w": 50.171875,
         "h": 29
       },
       "in_viewport": true,
@@ -27,7 +27,7 @@
       "bbox": {
         "x": 37,
         "y": 654,
-        "w": 78,
+        "w": 78.328125,
         "h": 29
       },
       "in_viewport": true,
@@ -41,9 +41,9 @@
       "kind": "secondary",
       "text": "Cancel",
       "bbox": {
-        "x": 123,
+        "x": 123.328125,
         "y": 654,
-        "w": 64,
+        "w": 64.640625,
         "h": 29
       },
       "in_viewport": true,
@@ -92,7 +92,7 @@
       "text": "Overview",
       "selected": true,
       "bbox": {
-        "x": 132.203125,
+        "x": 134.40625,
         "y": 11,
         "w": 83.828125,
         "h": 29
@@ -103,7 +103,7 @@
       "text": "Billing",
       "selected": false,
       "bbox": {
-        "x": 220.03125,
+        "x": 222.234375,
         "y": 11,
         "w": 60.6875,
         "h": 29
@@ -114,7 +114,7 @@
       "text": "Team",
       "selected": false,
       "bbox": {
-        "x": 284.71875,
+        "x": 286.921875,
         "y": 11,
         "w": 57.796875,
         "h": 29
@@ -125,7 +125,7 @@
       "text": "Audit",
       "selected": false,
       "bbox": {
-        "x": 346.515625,
+        "x": 348.71875,
         "y": 11,
         "w": 55.640625,
         "h": 29
@@ -236,5 +236,5 @@
   "blocked_requests": [],
   "aria": "- text: Acme Console\n- tablist \"Sections\":\n  - tab \"Overview\" [selected]\n  - tab \"Billing\"\n  - tab \"Team\"\n  - tab \"Audit\"\n- button \"Help\"\n- tabpanel \"Overview\":\n  - heading \"Customers\" [level=2]\n  - table:\n    - rowgroup:\n      - row \"# Name Status\":\n        - columnheader \"#\"\n        - columnheader \"Name\"\n        - columnheader \"Status\"\n    - rowgroup:\n      - row \"1 Stark Paused\":\n        - cell \"1\"\n        - cell \"Stark\"\n        - cell \"Paused\"\n      - row \"2 Wayne Active\":\n        - cell \"2\"\n        - cell \"Wayne\"\n        - cell \"Active\"\n      - row \"3 Initech Active\":\n        - cell \"3\"\n        - cell \"Initech\"\n        - cell \"Active\"\n      - row \"4 Northwind Paused\":\n        - cell \"4\"\n        - cell \"Northwind\"\n        - cell \"Paused\"\n      - row \"5 Umbrella Active\":\n        - cell \"5\"\n        - cell \"Umbrella\"\n        - cell \"Active\"\n      - row \"6 Vandelay Active\":\n        - cell \"6\"\n        - cell \"Vandelay\"\n        - cell \"Active\"\n      - row \"7 Contoso Paused\":\n        - cell \"7\"\n        - cell \"Contoso\"\n        - cell \"Paused\"\n      - row \"8 Fabrikam Active\":\n        - cell \"8\"\n        - cell \"Fabrikam\"\n        - cell \"Active\"\n  - button \"Continue\"\n  - button \"Cancel\"",
   "focus_name": null,
-  "image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/density_counting-009-lc-t.png"
+  "image": "D:\\Programs\\Capy\\workspace\\worktrees\\twinsight-cloud\\repo\\datasets\\twinsight-v0.3\\images\\density_counting-009-lc-t.png"
 }

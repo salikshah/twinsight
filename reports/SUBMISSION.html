@@ -133,17 +133,17 @@
     th, td { white-space: normal; overflow-wrap: break-word; padding: 6px 6px; }
     th { letter-spacing: 0; }
     thead th { letter-spacing: 0; text-transform: none; font-size: var(--step0); }
-    table.arms th:nth-child(1), table.arms td:nth-child(1) { width: 25%; }
-    table.arms th:nth-child(2), table.arms td:nth-child(2) { width: 23%; }
-    table.arms th:nth-child(3), table.arms td:nth-child(3) { width: 16%; }
-    table.arms th:nth-child(4), table.arms td:nth-child(4) { width: 36%; }
+    table.arms th:nth-child(1), table.arms td:nth-child(1) { width: 24%; }
+    table.arms th:nth-child(2), table.arms td:nth-child(2) { width: 22%; }
+    table.arms th:nth-child(3), table.arms td:nth-child(3) { width: 22%; }
+    table.arms th:nth-child(4), table.arms td:nth-child(4) { width: 32%; }
     table.arms th, table.arms td { overflow-wrap: normal; word-break: normal; }
     table.arms td:nth-child(1) { overflow-wrap: anywhere; }
     table.arms code { overflow-wrap: anywhere; }
     table.ablation th:nth-child(1), table.ablation td:nth-child(1) { width: 24%; }
     table.ablation th:nth-child(n+2), table.ablation td:nth-child(n+2) { width: 15.33%; }
     table.ablation th:nth-child(5), table.ablation td:nth-child(5) { width: 30%; }
-    td code, th code { font-size: 0.86em; padding: 0 4px; }
+    td code, th code { font-size: 0.86em; padding: 0 2px; }
   }
   @media print {
     @page { size: A4; margin: 16mm 15mm; }
@@ -174,7 +174,7 @@
       <div class="kpi"><div class="kpi-val">37 / 37</div><div class="kpi-label">CI Regression Checks</div></div>
       <div class="kpi"><div class="kpi-val">73</div><div class="kpi-label">Unit &amp; E2E Tests PASS</div></div>
     </div>
-    <p class="meta">Dataset <code>twinsight-v0.3</code> (digest <code>fd25f1b8</code>) · 8 UI properties · dual-oracle verification · zero network requests · deterministic synthetic baseline</p>
+    <p class="meta">Dataset <code>twinsight-v0.3</code> (digest <code>17a22379</code>) · 8 UI properties · dual-oracle verification · zero network requests · deterministic synthetic baseline</p>
   </header>
 
   <h2>The insight: counterfactual pairs over single frames</h2>
@@ -229,11 +229,11 @@
 
   <div class="diagram-card">
     <p class="diagram-title">Control-Arm Fingerprints &amp; Single-Frame Overstatement (240 Pairs)</p>
-    <svg viewBox="0 0 840 184" role="img" aria-label="Chart showing control_a11y 100% on state properties, control_ocr 25%, control_blank 0%, and single-frame overstatement 20% vs 10% paired">
+    <svg viewBox="0 0 840 184" role="img" aria-label="Chart showing control_a11y 62.5% overall (100% on 5 state properties), control_ocr 25%, control_blank 0%, and single-frame overstatement 20% vs 10% paired">
       <text x="16" y="22" font-size="12" font-weight="700" fill="#191612">Control-Arm Pair Accuracy</text>
       <text x="16" y="54" font-size="12" fill="#191612">control_a11y (state)</text>
-      <rect x="170" y="40" width="220" height="20" rx="4" fill="#1f4fd8"/>
-      <text x="398" y="55" font-size="12" font-weight="700" fill="#1f4fd8">100% (5/5 state props)</text>
+      <rect x="170" y="40" width="138" height="20" rx="4" fill="#1f4fd8"/>
+      <text x="316" y="55" font-size="11" font-weight="700" fill="#1f4fd8">62.5% overall (100% on 5 state properties)</text>
       <text x="16" y="92" font-size="12" fill="#191612">control_ocr (text)</text>
       <rect x="170" y="78" width="55" height="20" rx="4" fill="#963d2b"/>
       <text x="234" y="93" font-size="12" font-weight="700" fill="#963d2b">25% (2/8 text props)</text>
@@ -258,8 +258,8 @@
       <tr><th>Arm</th><th>Reads</th><th class="num">Pair accuracy</th><th>What it establishes</th></tr>
     </thead>
     <tbody>
-      <tr><td>control_a11y</td><td>accessibility tree only</td><td class="num win">100%</td>
-          <td>on the 5 state properties; explicit <code>unable</code> on the 3 pixel properties</td></tr>
+      <tr><td>control_a11y</td><td>accessibility tree only</td><td class="num win">62.5% overall (100% on 5 state properties)</td>
+          <td>explicit <code>unable</code> on the 3 pixel properties</td></tr>
       <tr><td>control_ocr</td><td>visible text only</td><td class="num">25%</td>
           <td>100% on <code>label_swap</code> and <code>density_counting</code>, 0% on the other six</td></tr>
       <tr><td>control_blank</td><td>nothing</td><td class="num">0%</td>
@@ -299,7 +299,7 @@
       generates the page, not by editing a screenshot, and a pair ships only when two independent
       code paths agree — one measuring the rendered DOM, one reading the spec — and the answers differ.</li>
     <li><strong>Eight gates, non-zero exit on failure.</strong> Byte-identical re-render, zero network
-      requests per page, perceptual separation between frames (median pHash distance 58, 0.74% of
+      requests per page, perceptual separation between frames (median pHash16 distance 57, 0.76% of
       pixels changed), and five injected corruptions that each must be caught.</li>
     <li><strong>A regression gate for UI agents.</strong> A run is compared against a recorded baseline
       and fails a merge on an accuracy drop beyond 3pp, coverage shrink, dataset drift, provider
@@ -310,7 +310,8 @@
 <pre tabindex="0"><code>python -m twinsight all --pairs 30 --synthetic blind --run-name demo
 # Or via Docker Compose:
 docker compose run --rm twinsight all --pairs 30 --synthetic blind --run-name demo</code></pre>
-  <p>Rebuilds the dataset, runs the eight gates, scores the stand-in plus all three control arms, and
+  <p><code>--pairs 30</code> is 30 pairs per property × 8 properties = 240 pairs. The run
+    rebuilds the dataset, runs the eight gates, scores the stand-in plus all three control arms, and
     writes the bundle below. Needs Playwright and Chromium (or Docker); no network, no secrets.</p>
   <ul>
     <li><code>reports/demo/failure_map.md</code> — headline, controls, ablation, per-property rates</li>

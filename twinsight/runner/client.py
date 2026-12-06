@@ -102,7 +102,9 @@ class Runner:
 
     def __init__(self, cache_dir: Path, api_key: str | None = None,
                  timeout: float = 90.0, retries: int = 3, max_usd: float | None = None,
-                 client_factory=None, retry_sleep: float = 1.5):
+                 client_factory=None, retry_sleep: float = 1.5,
+                 dataset_dir: Path | None = None):
+        self.dataset_dir = Path(dataset_dir) if dataset_dir else None
         self.cache_dir = Path(cache_dir)
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         self.api_key = api_key or os.environ.get("OPENROUTER_API_KEY")
@@ -143,10 +145,12 @@ class Runner:
                 ],
             }],
             "max_tokens": 300,
-            "provider": {
-                "only": [tier.provider_slug],
-                "allow_fallbacks": False,
-                "sort": "price",
+            "extra_body": {
+                "provider": {
+                    "only": [tier.provider_slug],
+                    "allow_fallbacks": False,
+                    "sort": "price",
+                },
             },
         }
         if tier.supports_temperature:
@@ -167,11 +171,10 @@ class Runner:
                            f"attempt{'s' if tries != 1 else ''}: {last}")
 
     def ask(self, tier: Tier, task: dict) -> dict:
-        if self.max_usd is not None and self.spent_usd >= self.max_usd:
-            raise BudgetExceeded(
-                f"budget of ${self.max_usd:.2f} reached after ${self.spent_usd:.2f} "
-                f"and {self.calls} calls; cached results are kept, raise --max-usd to continue")
-        image = Path(task["image"]).read_bytes()
+        image_path = Path(task["image"])
+        if not image_path.is_absolute():
+            image_path = (self.dataset_dir or Path.cwd()) / image_path
+        image = image_path.read_bytes()
         prompt = build_prompt(task)
         key = _cache_key(tier, prompt, image)
         cached = self.cache_dir / f"{key}.json"
@@ -179,6 +182,10 @@ class Runner:
             rec = json.loads(cached.read_text())
             rec["cached"] = True
             return rec
+        if self.max_usd is not None and self.spent_usd >= self.max_usd:
+            raise BudgetExceeded(
+                f"budget of ${self.max_usd:.2f} reached after ${self.spent_usd:.2f} "
+                f"and {self.calls} calls; cached results are kept, raise --max-usd to continue")
 
         started = time.time()
         b64 = base64.b64encode(image).decode()
@@ -197,7 +204,7 @@ class Runner:
             "served_model": payload.get("model"),
             "served_provider": payload.get("provider"),
             "raw": raw,
-            "pred": parse_answer(raw),
+            "pred": parse_answer(raw, task.get("answer_type")),
             "usage": usage,
             "latency_ms": latency,
             "finish_reason": choice.get("finish_reason"),

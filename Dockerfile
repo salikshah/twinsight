@@ -15,7 +15,7 @@ COPY pyproject.toml README.md DATA_CARD.md NOTICE ./
 COPY twinsight ./twinsight
 COPY baselines ./baselines
 COPY datasets ./datasets
-RUN pip install --no-cache-dir -e ".[dev]" \
+RUN pip install --no-cache-dir -e ".[dev,api]" \
     && python -c "import twinsight, playwright; print('twinsight ok')"
 
 COPY tests ./tests

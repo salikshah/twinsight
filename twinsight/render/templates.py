@@ -92,7 +92,7 @@ body {{
   background:{t['accent']}; color:{t['accent_text']}; border-color:{t['accent']};
 }}
 .btn[data-enabled='false'] {{
-  opacity:0.42; cursor:not-allowed; pointer-events:none;
+  opacity:0.42; cursor:not-allowed;
   background:{t['bg']}; color:{t['muted']}; border-color:{t['line']};
 }}
 table {{ width:100%; border-collapse:collapse; font-size:{d['font']}; }}
@@ -202,6 +202,20 @@ def _dashboard(widget) -> str:
     )
 
 
+def _modal_page(widget, t: dict) -> str:
+    fields = "".join(
+        f'<div class="field"><label for="f{i}">{name}</label>'
+        f'<input id="f{i}" data-field="{i}" data-focused="'
+        f'{str(i == widget.focus_field).lower()}" value=""></div>'
+        for i, name in enumerate(widget.fields[:3])
+    )
+    return (
+        '<div style="flex:1;display:flex;align-items:center;justify-content:center">'
+        f'<div class="card" style="width:640px"><h2>{widget.title}</h2>'
+        + fields + _actions_row(widget) + "</div></div>"
+    )
+
+
 def render_html(spec) -> str:
     w = spec.widget
     t = TOKENS[spec.theme]
@@ -209,6 +223,8 @@ def render_html(spec) -> str:
         body = _form(w, t)
     elif w.kind == "table":
         body = _table(w)
+    elif w.kind == "modal":
+        body = _modal_page(w, t)
     else:
         body = _dashboard(w)
     tabs = _tabs(w) if w.tabs else ""

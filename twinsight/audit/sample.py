@@ -86,7 +86,12 @@ def sample(dataset: Path, per_property: int = 10, seed: int = 42,
     for pid in chosen:
         v = pairs[pid]
         base, twin = v["base"], v["twin"]
-        stats = change_stats(Path(base["image"]), Path(twin["image"]))
+
+        def _resolve(p: dict) -> Path:
+            path = Path(p["image"])
+            return path if path.is_absolute() else dataset / path
+
+        stats = change_stats(_resolve(base), _resolve(twin))
         payload_pairs.append({
             "pair_id": pid,
             "property": base["property"],

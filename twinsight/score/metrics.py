@@ -22,10 +22,27 @@ def _norm(s: str) -> str:
 def is_correct(pred: str, gt: str, answer_type: str) -> bool:
     p, g = _norm(pred), _norm(gt)
     if answer_type == "count":
-        try:
-            return int(float(p)) == int(float(g))
-        except (TypeError, ValueError):
-            return False
+        def _exact_int(value: str) -> int | None:
+            # Exact integer parsing only. int(float("7.9")) truncated to 7 and
+            # int(float("inf")) raised OverflowError (uncaught: only TypeError/
+            # ValueError were handled). Accept integer literals and integral
+            # floats ("7.0"), reject non-integral/non-finite values outright.
+            if "_" in value:
+                return None
+            try:
+                return int(value)
+            except (TypeError, ValueError, OverflowError):
+                pass
+            try:
+                number = float(value)
+            except (TypeError, ValueError, OverflowError):
+                return None
+            if not math.isfinite(number) or not number.is_integer():
+                return None
+            return int(number)
+
+        pred_int, gt_int = _exact_int(p), _exact_int(g)
+        return pred_int is not None and gt_int is not None and pred_int == gt_int
     if answer_type == "binary" and g in {"yes", "no"}:
         return p in {g, g[0]} or (g == "yes" and p == "true") or (g == "no" and p == "false")
     return p == g
@@ -134,6 +151,8 @@ def signal_detection(rows: list[dict]) -> dict | None:
     hits = hits_n = fa = fa_n = 0
     for r in rows:
         if r["answer_type"] != "binary" or _norm(r["gt"]) not in {"yes", "no"}:
+            continue
+        if _norm(r["pred"]) in {"unable", "unparseable"}:
             continue
         pred_yes = _norm(r["pred"]) in {"yes", "y", "true"}
         if _norm(r["gt"]) == "yes":

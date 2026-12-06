@@ -1,0 +1,9 @@
+model,property,n_pairs,grounded,prior_guess,anti_prior,blind_fail,base_correct,twin_correct,pair_acc,ci_low,ci_high,mcnemar_p
+live_nemotron_3_5_super_vl,affordance_state,5,4,1,0,0,5,4,0.8,0.3755,0.9638,1.0
+live_nemotron_3_5_super_vl,modal_occlusion,5,5,0,0,0,5,5,1.0,0.5655,1.0,1.0
+live_nemotron_3_5_super_vl,duplicate_label,5,5,0,0,0,5,5,1.0,0.5655,1.0,1.0
+live_nemotron_3_5_super_vl,scroll_dependence,5,5,0,0,0,5,5,1.0,0.5655,1.0,1.0
+live_nemotron_3_5_super_vl,density_counting,5,4,0,1,0,4,5,0.8,0.3755,0.9638,1.0
+live_nemotron_3_5_super_vl,focus_state,5,5,0,0,0,5,5,1.0,0.5655,1.0,1.0
+live_nemotron_3_5_super_vl,selection_state,5,5,0,0,0,5,5,1.0,0.5655,1.0,1.0
+live_nemotron_3_5_super_vl,label_swap,5,4,0,1,0,4,5,0.8,0.3755,0.9638,1.0

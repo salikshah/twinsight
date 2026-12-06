@@ -55,8 +55,8 @@ jobs:
       - run: pip install -e ".[dev]"
       - name: Offline regression gate (synthetic, no API key)
         run: |
-          python -m twinsight run --run-name ci --synthetic grounded --controls
-          python -m twinsight gate --run-name ci --synthetic --baseline baselines/main.json
+          python -m twinsight run --run-name ci --synthetic blind --controls
+          python -m twinsight gate --run-name ci --baseline baselines/main.json
       - name: Upload gate verdict
         if: always()
         uses: actions/upload-artifact@v4
@@ -86,8 +86,10 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
           python -m twinsight run --run-name sweep --controls --max-usd 40
-      - name: Gate against baseline
-        run: python -m twinsight gate --run-name sweep --baseline baselines/main.json
+      # No gate step here: baselines/main.json is a SYNTHETIC baseline, and
+      # compare() correctly refuses synthetic-vs-real provenance. A live sweep
+      # records its own baseline (gate --write-baseline) on its first run;
+      # subsequent runs gate against that recorded live baseline.
       - uses: actions/upload-artifact@v4
         if: always()
         with:

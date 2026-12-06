@@ -9,9 +9,9 @@
       "kind": "secondary",
       "text": "Help",
       "bbox": {
-        "x": 1195,
+        "x": 1195.65625,
         "y": 6.5,
-        "w": 65,
+        "w": 64.34375,
         "h": 38
       },
       "in_viewport": true,
@@ -27,7 +27,7 @@
       "bbox": {
         "x": 37,
         "y": 645,
-        "w": 97,
+        "w": 94.65625,
         "h": 38
       },
       "in_viewport": true,
@@ -41,9 +41,9 @@
       "kind": "secondary",
       "text": "Cancel",
       "bbox": {
-        "x": 142,
+        "x": 139.65625,
         "y": 645,
-        "w": 81,
+        "w": 79.921875,
         "h": 38
       },
       "in_viewport": true,
@@ -92,7 +92,7 @@
       "text": "Overview",
       "selected": false,
       "bbox": {
-        "x": 132.203125,
+        "x": 134.40625,
         "y": 11,
         "w": 80.1875,
         "h": 29
@@ -103,7 +103,7 @@
       "text": "Billing",
       "selected": true,
       "bbox": {
-        "x": 216.390625,
+        "x": 218.59375,
         "y": 11,
         "w": 65.71875,
         "h": 29
@@ -114,7 +114,7 @@
       "text": "Team",
       "selected": false,
       "bbox": {
-        "x": 286.109375,
+        "x": 288.3125,
         "y": 11,
         "w": 57.796875,
         "h": 29
@@ -125,7 +125,7 @@
       "text": "Audit",
       "selected": false,
       "bbox": {
-        "x": 347.90625,
+        "x": 350.109375,
         "y": 11,
         "w": 55.640625,
         "h": 29
@@ -147,5 +147,5 @@
   "blocked_requests": [],
   "aria": "- text: Acme Console\n- tablist \"Sections\":\n  - tab \"Overview\"\n  - tab \"Billing\" [selected]\n  - tab \"Team\"\n  - tab \"Audit\"\n- button \"Help\"\n- tabpanel \"Billing\":\n  - text: Revenue $48.2k Seats 1,204 Churn 1.8%\n  - heading \"Pipeline\" [level=2]\n  - text: Stark Soylent Vandelay Hooli Wonka Fabrikam\n  - button \"Continue\"\n  - button \"Cancel\"",
   "focus_name": null,
-  "image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/selection_state-016-dc.png"
+  "image": "D:\\Programs\\Capy\\workspace\\worktrees\\twinsight-cloud\\repo\\datasets\\twinsight-v0.3\\images\\selection_state-016-dc.png"
 }

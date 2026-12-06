@@ -9,9 +9,9 @@
       "kind": "secondary",
       "text": "Help",
       "bbox": {
-        "x": 1195,
+        "x": 1195.65625,
         "y": 6.5,
-        "w": 65,
+        "w": 64.34375,
         "h": 38
       },
       "in_viewport": true,
@@ -27,7 +27,7 @@
       "bbox": {
         "x": 37,
         "y": 645,
-        "w": 97,
+        "w": 94.65625,
         "h": 38
       },
       "in_viewport": true,
@@ -41,9 +41,9 @@
       "kind": "secondary",
       "text": "Cancel",
       "bbox": {
-        "x": 142,
+        "x": 139.65625,
         "y": 645,
-        "w": 81,
+        "w": 79.921875,
         "h": 38
       },
       "in_viewport": true,
@@ -132,7 +132,7 @@
       "text": "Overview",
       "selected": true,
       "bbox": {
-        "x": 132.203125,
+        "x": 134.40625,
         "y": 11,
         "w": 83.828125,
         "h": 29
@@ -143,7 +143,7 @@
       "text": "Billing",
       "selected": false,
       "bbox": {
-        "x": 220.03125,
+        "x": 222.234375,
         "y": 11,
         "w": 60.6875,
         "h": 29
@@ -154,7 +154,7 @@
       "text": "Team",
       "selected": false,
       "bbox": {
-        "x": 284.71875,
+        "x": 286.921875,
         "y": 11,
         "w": 57.796875,
         "h": 29
@@ -165,7 +165,7 @@
       "text": "Audit",
       "selected": false,
       "bbox": {
-        "x": 346.515625,
+        "x": 348.71875,
         "y": 11,
         "w": 55.640625,
         "h": 29
@@ -187,5 +187,5 @@
   "blocked_requests": [],
   "aria": "- text: Acme Console\n- tablist \"Sections\":\n  - tab \"Overview\" [selected]\n  - tab \"Billing\"\n  - tab \"Team\"\n  - tab \"Audit\"\n- button \"Help\"\n- tabpanel \"Overview\":\n  - heading \"Account details\" [level=2]\n  - text: Role\n  - textbox \"Role\"\n  - text: Full name\n  - textbox \"Full name\"\n  - text: Phone\n  - textbox \"Phone\"\n  - button \"Continue\"\n  - button \"Cancel\"\n  - heading \"Activity\" [level=2]\n  - text: Initech Globex Umbrella Contoso",
   "focus_name": "Role",
-  "image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/focus_state-032-dc.png"
+  "image": "D:\\Programs\\Capy\\workspace\\worktrees\\twinsight-cloud\\repo\\datasets\\twinsight-v0.3\\images\\focus_state-032-dc.png"
 }

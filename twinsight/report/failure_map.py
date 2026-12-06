@@ -91,7 +91,9 @@ def write(results: dict, out_dir: Path, meta: dict) -> Path:
     if meta.get("synthetic"):
         lines += ["> **SYNTHETIC RUN.** Predictions come from built-in stand-ins, not from any "
                   "model endpoint. This run proves the pipeline; it measures nothing about a "
-                  "VLM. Re-run with `OPENROUTER_API_KEY` set for real numbers.", ""]
+                  "VLM. Re-run with `OPENROUTER_API_KEY` set for real numbers. (A separate "
+                  "40-pair live subset with Nemotron 3.5 Super VL free is tracked in "
+                  "`reports/live-sample-nemotron/`.)", ""]
 
     lines += [
         f"- pairs: **{meta['n_pairs']}** across {len(meta['properties'])} properties",

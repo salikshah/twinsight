@@ -45,14 +45,37 @@ def load_annotations(path: Path, rater: str | None = None) -> list[dict]:
 
 
 def score(key: dict, annotations: list[dict], annotations_r2: list[dict] | None = None) -> dict:
+    """Score one rater's annotations against the audit key.
+
+    Duplicate ``pair_id`` entries are deduplicated deterministically: the
+    **last** entry for a pair wins (the same rule applied to rater 2 below),
+    earlier entries are dropped rather than double-counted in ``n_annotated``,
+    the clean/verified rates and per-property cells. The pair keeps its
+    first-seen position, so output ordering is stable. Dropped entries are
+    reported in ``duplicate_pair_ids``/``n_duplicate_annotations``. Repeated
+    unknown pair ids are likewise reported once, in first-seen order. The
+    second rater (``annotations_r2``) is deduplicated the same way -- last
+    entry per pair wins -- before inter-rater kappa is computed, so repeated
+    r2 rows contribute each pair at most once and cannot change or break
+    ``kappa_irr``; r2 rows without a usable ``pair_id`` are ignored for IRR.
+    """
     pairs = key["pairs"]
-    seen, unknown = [], []
+    by_pid: dict[str, dict] = {}
+    unknown: list = []
+    duplicate_pair_ids: list[str] = []
+    n_duplicate_annotations = 0
     for row in annotations:
         pid = row.get("pair_id")
         if pid not in pairs:
-            unknown.append(pid)
+            if pid not in unknown:
+                unknown.append(pid)
             continue
-        seen.append(row)
+        if pid in by_pid:
+            n_duplicate_annotations += 1
+            if pid not in duplicate_pair_ids:
+                duplicate_pair_ids.append(pid)
+        by_pid[pid] = row          # last wins; first-seen position retained
+    seen = list(by_pid.values())
 
     n = len(seen)
     verified = [_verified(r) for r in seen]
@@ -89,8 +112,22 @@ def score(key: dict, annotations: list[dict], annotations_r2: list[dict] | None 
 
     kappa_irr = None
     if annotations_r2:
-        r2 = {r["pair_id"]: _verified(r) for r in annotations_r2}
-        both = [(v, r2[r["pair_id"]]) for r, v in zip(seen, verified) if r["pair_id"] in r2]
+        # Same last-wins dedupe as the primary rater above, applied before IRR:
+        # each pair enters `both` at most once, however many times r2 repeated
+        # it. (The previous implicit dict comprehension collapsed well-formed
+        # duplicates the same way, but raised KeyError on a row without a
+        # pair_id; malformed duplicate rows must not break IRR computation.)
+        r2_by_pid: dict[str, int] = {}
+        for row in annotations_r2:
+            pid = row.get("pair_id")
+            if pid is None:
+                continue
+            try:
+                r2_by_pid[pid] = _verified(row)   # last wins
+            except TypeError:                     # unhashable pair_id
+                continue
+        both = [(v, r2_by_pid[r["pair_id"]]) for r, v in zip(seen, verified)
+                if r["pair_id"] in r2_by_pid]
         if both:
             kappa_irr = cohen_kappa([x for x, _ in both], [y for _, y in both])
 
@@ -120,6 +157,8 @@ def score(key: dict, annotations: list[dict], annotations_r2: list[dict] | None 
         "seed": key.get("seed"),
         "n_sampled": len(pairs),
         "n_annotated": n,
+        "n_duplicate_annotations": n_duplicate_annotations,
+        "duplicate_pair_ids": duplicate_pair_ids,
         "unknown_pair_ids": unknown,
         "verified_rate": round(verified_rate, 4),
         "clean_render_rate": round(clean, 4),

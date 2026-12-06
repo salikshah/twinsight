@@ -9,9 +9,9 @@
       "kind": "secondary",
       "text": "Help",
       "bbox": {
-        "x": 1195,
+        "x": 1195.65625,
         "y": 6.5,
-        "w": 65,
+        "w": 64.34375,
         "h": 38
       },
       "in_viewport": true,
@@ -27,7 +27,7 @@
       "bbox": {
         "x": 37,
         "y": 645,
-        "w": 97,
+        "w": 94.65625,
         "h": 38
       },
       "in_viewport": true,
@@ -41,9 +41,9 @@
       "kind": "secondary",
       "text": "Cancel",
       "bbox": {
-        "x": 142,
+        "x": 139.65625,
         "y": 645,
-        "w": 81,
+        "w": 79.921875,
         "h": 38
       },
       "in_viewport": true,
@@ -85,54 +85,14 @@
       "enabled": true
     }
   ],
-  "fields": [
-    {
-      "index": 0,
-      "label": "Company",
-      "bbox": {
-        "x": 37,
-        "y": 133,
-        "w": 526,
-        "h": 38
-      },
-      "in_viewport": true,
-      "focused": false,
-      "enabled": true
-    },
-    {
-      "index": 1,
-      "label": "Full name",
-      "bbox": {
-        "x": 37,
-        "y": 199,
-        "w": 526,
-        "h": 38
-      },
-      "in_viewport": true,
-      "focused": false,
-      "enabled": true
-    },
-    {
-      "index": 2,
-      "label": "Work email",
-      "bbox": {
-        "x": 37,
-        "y": 265,
-        "w": 526,
-        "h": 38
-      },
-      "in_viewport": true,
-      "focused": false,
-      "enabled": true
-    }
-  ],
+  "fields": [],
   "tabs": [
     {
       "index": 0,
       "text": "Overview",
       "selected": true,
       "bbox": {
-        "x": 132.203125,
+        "x": 134.40625,
         "y": 11,
         "w": 83.828125,
         "h": 29
@@ -143,7 +103,7 @@
       "text": "Billing",
       "selected": false,
       "bbox": {
-        "x": 220.03125,
+        "x": 222.234375,
         "y": 11,
         "w": 60.6875,
         "h": 29
@@ -154,7 +114,7 @@
       "text": "Team",
       "selected": false,
       "bbox": {
-        "x": 284.71875,
+        "x": 286.921875,
         "y": 11,
         "w": 57.796875,
         "h": 29
@@ -165,14 +125,81 @@
       "text": "Audit",
       "selected": false,
       "bbox": {
-        "x": 346.515625,
+        "x": 348.71875,
         "y": 11,
         "w": 55.640625,
         "h": 29
       }
     }
   ],
-  "rows": [],
+  "rows": [
+    {
+      "index": 0,
+      "bbox": {
+        "x": 37,
+        "y": 147.5,
+        "w": 1206,
+        "h": 38
+      },
+      "in_viewport": true,
+      "visible_fraction": 1
+    },
+    {
+      "index": 1,
+      "bbox": {
+        "x": 37,
+        "y": 185.5,
+        "w": 1206,
+        "h": 38
+      },
+      "in_viewport": true,
+      "visible_fraction": 1
+    },
+    {
+      "index": 2,
+      "bbox": {
+        "x": 37,
+        "y": 223.5,
+        "w": 1206,
+        "h": 38
+      },
+      "in_viewport": true,
+      "visible_fraction": 1
+    },
+    {
+      "index": 3,
+      "bbox": {
+        "x": 37,
+        "y": 261.5,
+        "w": 1206,
+        "h": 38
+      },
+      "in_viewport": true,
+      "visible_fraction": 1
+    },
+    {
+      "index": 4,
+      "bbox": {
+        "x": 37,
+        "y": 299.5,
+        "w": 1206,
+        "h": 38
+      },
+      "in_viewport": true,
+      "visible_fraction": 1
+    },
+    {
+      "index": 5,
+      "bbox": {
+        "x": 37,
+        "y": 337.5,
+        "w": 1206,
+        "h": 38
+      },
+      "in_viewport": true,
+      "visible_fraction": 1
+    }
+  ],
   "modal": {
     "open": false,
     "bbox": {
@@ -183,9 +210,9 @@
     }
   },
   "focused": null,
-  "text": "Acme Console\nOverview\nBilling\nTeam\nAudit\nHelp\nAccount details\nCompany\nFull name\nWork email\nContinue\nCancel\nActivity\nUmbrella\nHooli\nWonka\nGlobex",
+  "text": "Acme Console\nOverview\nBilling\nTeam\nAudit\nHelp\nCustomers\n#\tNAME\tSTATUS\n1\tUmbrella\tPaused\n2\tHooli\tActive\n3\tWonka\tActive\n4\tGlobex\tPaused\n5\tWayne\tActive\n6\tInitech\tActive\nContinue\nCancel",
   "blocked_requests": [],
-  "aria": "- text: Acme Console\n- tablist \"Sections\":\n  - tab \"Overview\" [selected]\n  - tab \"Billing\"\n  - tab \"Team\"\n  - tab \"Audit\"\n- button \"Help\"\n- tabpanel \"Overview\":\n  - heading \"Account details\" [level=2]\n  - text: Company\n  - textbox \"Company\"\n  - text: Full name\n  - textbox \"Full name\"\n  - text: Work email\n  - textbox \"Work email\"\n  - button \"Continue\"\n  - button \"Cancel\"\n  - heading \"Activity\" [level=2]\n  - text: Umbrella Hooli Wonka Globex",
+  "aria": "- text: Acme Console\n- tablist \"Sections\":\n  - tab \"Overview\" [selected]\n  - tab \"Billing\"\n  - tab \"Team\"\n  - tab \"Audit\"\n- button \"Help\"\n- tabpanel \"Overview\":\n  - heading \"Customers\" [level=2]\n  - table:\n    - rowgroup:\n      - row \"# Name Status\":\n        - columnheader \"#\"\n        - columnheader \"Name\"\n        - columnheader \"Status\"\n    - rowgroup:\n      - row \"1 Umbrella Paused\":\n        - cell \"1\"\n        - cell \"Umbrella\"\n        - cell \"Paused\"\n      - row \"2 Hooli Active\":\n        - cell \"2\"\n        - cell \"Hooli\"\n        - cell \"Active\"\n      - row \"3 Wonka Active\":\n        - cell \"3\"\n        - cell \"Wonka\"\n        - cell \"Active\"\n      - row \"4 Globex Paused\":\n        - cell \"4\"\n        - cell \"Globex\"\n        - cell \"Paused\"\n      - row \"5 Wayne Active\":\n        - cell \"5\"\n        - cell \"Wayne\"\n        - cell \"Active\"\n      - row \"6 Initech Active\":\n        - cell \"6\"\n        - cell \"Initech\"\n        - cell \"Active\"\n  - button \"Continue\"\n  - button \"Cancel\"",
   "focus_name": null,
-  "image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/modal_occlusion-028-dc.png"
+  "image": "D:\\Programs\\Capy\\workspace\\worktrees\\twinsight-cloud\\repo\\datasets\\twinsight-v0.3\\images\\modal_occlusion-028-dc.png"
 }

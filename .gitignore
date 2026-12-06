@@ -25,4 +25,4 @@ __pycache__/
 /build/
 
 # Harness run notes and scratch from memory tooling.
-/.mlai/learned/runs/
+/.mlai/

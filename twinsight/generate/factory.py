@@ -13,12 +13,12 @@ TABS = ("Overview", "Billing", "Team", "Audit")
 # property -> (archetypes, instruction, answer_type)
 SPEC = {
     "affordance_state": (
-        ("form", "dashboard"),
+        ("form", "dashboard", "modal"),
         "Is the primary action button enabled right now? Answer yes or no.",
         "binary",
     ),
     "modal_occlusion": (
-        ("form", "table"),
+        ("form", "table", "modal"),
         "Is the primary action button reachable by a click at this moment? Answer yes or no.",
         "binary",
     ),
@@ -50,7 +50,7 @@ SPEC = {
         "label",
     ),
     "label_swap": (
-        ("form", "dashboard"),
+        ("form", "dashboard", "modal"),
         "What is the exact text on the primary action button? Answer with the label only.",
         "label",
     ),

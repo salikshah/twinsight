@@ -71,7 +71,7 @@ EXIT:1
 
 Each failure traces to the degraded input, not to the gate:
 
-- Digests differ by construction: `fd25f1b81c1f8095705ba48fbdc6254f` (v0.3, 240 pairs)
+- Digests differ by construction: `17a22379557792549c010551a00eb363` (v0.3, 240 pairs)
   vs `c89bb6daac4e8013e323a3767066241b` (degraded, 12 pairs).
 - Coverage `240 -> 96` is 12 pairs × 8 properties, reported once per arm. Correct.
 - Two accuracy drops cross the 3 pp tolerance (−6.7 pp and −5.0 pp); every other

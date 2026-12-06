@@ -1,6 +1,6 @@
 # TwinSight failure map — demo
 
-> **SYNTHETIC RUN.** Predictions come from built-in stand-ins, not from any model endpoint. This run proves the pipeline; it measures nothing about a VLM. Re-run with `OPENROUTER_API_KEY` set for real numbers.
+> **SYNTHETIC RUN.** Predictions come from built-in stand-ins, not from any model endpoint. This run proves the pipeline; it measures nothing about a VLM. Re-run with `OPENROUTER_API_KEY` set for real numbers. (A separate 40-pair live subset with Nemotron 3.5 Super VL free is tracked in `reports/live-sample-nemotron/`.)
 
 - pairs: **240** across 8 properties
 - images: 480 rendered at 1280x720, zero network requests per page
@@ -99,8 +99,6 @@ Overall: single-frame scoring reads **20%** against **10%** when both frames are
 | selection_state | 0% (0%–11%) | 0% | 0% | 1.000 | 30 |
 | label_swap | 0% (0%–11%) | 0% | 0% | 1.000 | 30 |
 
-Signal detection on binary items: d′ = **0.0**, criterion c = **2.54** (hit 0%, false alarm 0%). Low d′ means the model cannot see the difference; large |c| means it is answering from the prior.
-
 ## control_ocr: per property
 
 | Property | Pair acc | Base | Twin | McNemar p | n |
@@ -113,8 +111,6 @@ Signal detection on binary items: d′ = **0.0**, criterion c = **2.54** (hit 0%
 | selection_state | 0% (0%–11%) | 0% | 0% | 1.000 | 30 |
 | density_counting | 100% (89%–100%) | 100% | 100% | 1.000 | 30 |
 | label_swap | 100% (89%–100%) | 100% | 100% | 1.000 | 30 |
-
-Signal detection on binary items: d′ = **0.0**, criterion c = **2.54** (hit 0%, false alarm 0%). Low d′ means the model cannot see the difference; large |c| means it is answering from the prior.
 
 ## control_a11y: per property
 
@@ -129,7 +125,7 @@ Signal detection on binary items: d′ = **0.0**, criterion c = **2.54** (hit 0%
 | selection_state | 100% (89%–100%) | 100% | 100% | 1.000 | 30 |
 | label_swap | 100% (89%–100%) | 100% | 100% | 1.000 | 30 |
 
-Signal detection on binary items: d′ = **2.114**, criterion c = **1.483** (hit 34%, false alarm 0%). Low d′ means the model cannot see the difference; large |c| means it is answering from the prior.
+Signal detection on binary items: d′ = **4.279**, criterion c = **-0.0** (hit 98%, false alarm 2%). Low d′ means the model cannot see the difference; large |c| means it is answering from the prior.
 
 ## synthetic_blind: per property
 

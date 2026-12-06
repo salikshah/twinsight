@@ -134,10 +134,21 @@ def mutant_suite(renderer, base: Spec, workdir: Path) -> list[Gate]:
 
 
 def run_all(renderer, pairs, root: Path, workdir: Path) -> dict:
-    base = next((b for b, _ in pairs if b.widget.kind == "form"), pairs[0][0])
-    gates = [determinism(renderer, base, workdir)]
-    dom = renderer.render(base, workdir / "gate", base.id + "-net")
-    gates.append(no_network(dom))
+    reps: dict[str, Spec] = {}
+    for b, _ in pairs:
+        reps.setdefault(b.widget.kind, b)
+    base = reps.get("form") or pairs[0][0]
+    det = [determinism(renderer, spec, workdir) for spec in reps.values()]
+    det_ok = all(g.passed for g in det)
+    gates = [Gate("determinism", det_ok,
+                  f"{len(reps)} archetypes byte-identical ({', '.join(sorted(reps))})"
+                  if det_ok else "render drift in at least one archetype")]
+    net_attempts = 0
+    for spec in reps.values():
+        dom = renderer.render(spec, workdir / "gate", spec.id + "-net")
+        net_attempts += len(dom["blocked_requests"])
+    gates.append(Gate("no_network", net_attempts == 0,
+                      f"{net_attempts} attempted requests across {len(reps)} archetypes"))
     pg, pstats = phash_separation(pairs, root)
     gates.append(pg)
     gates.extend(mutant_suite(renderer, base, workdir))

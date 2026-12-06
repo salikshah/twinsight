@@ -6,6 +6,18 @@ pair instead of being credited for it.
 
 **Verified in this build:** 240 counterfactual pairs · 8/8 verification gates · 37-check CI regression gate · one offline command, host or Docker.
 
+**How it works.** Each item is the same synthetic page rendered twice with exactly one
+semantic property flipped (counterfactual pair); the answer is derived twice —
+from the rendered DOM and from the generating spec — and the pair ships only if both
+agree and the answer flips (dual oracle); every run is scored against three zero-model
+control arms (blank, text-only, accessibility tree) with pre-registered fingerprints.
+Playwright/Chromium rendering is standard, assembled technology — the new part is
+this measurement design and its use as a CI regression gate.
+
+**Scope.** Phase 1 is complete offline on synthetic stand-ins (every number in the
+demo bundle is labelled SYNTHETIC). One real model has been run on a 40-pair subset
+(see "Live sample" below); the full 240-pair pinned sweep is still Phase 2.
+
 ## The problem it solves
 
 GUI-agent benchmarks mostly show one screenshot per question. A model that has learned
@@ -18,7 +30,7 @@ counts only when both frames are answered correctly.
 ## Three findings, each reproducible offline
 
 **1. State is decidable without pixels, and we can prove which items are.** An
-accessibility-tree arm with no image access scores **100%** on the five state properties
+accessibility-tree arm with no image access scores **62.5% overall — 100%** on the five state properties
 (affordance, duplicate label, focus, selection, label swap) and returns an explicit
 `unable` on the three that are decided by pixels (occlusion, clipping, density). That
 bounds exactly what the pixel benchmark is measuring, and gives a floor no model should
@@ -35,7 +47,12 @@ collects credit for text extraction.
 Re-scoring the identical run one frame at a time gives **20%** where the pair gives
 **10%** overall; on `affordance_state`, **50%** where the pair gives **23%**. Because
 the unpaired number is an exact re-scoring rather than a simulated weaker model, the
-10pp gap is a measurement of what pairing removes.
+10pp gap is a measurement of what pairing removes. Note on scope: the Phase 1
+stand-in used for this demonstration (`blind`) answers binary items by a fixed
+coin-flip rule, so part of the drop is the arithmetic of requiring both frames
+correct (chance falls from p to roughly p²). The ablation therefore proves the
+scoring rule removes single-frame guessing credit; it is not evidence about any
+real model's prior bias, which Phase 2 measures directly.
 
 ## What is verified, and what is not
 
@@ -46,13 +63,42 @@ the unpaired number is an exact re-scoring rather than a simulated weaker model,
 | Three control arms match pre-registered fingerprints | PASS, printed in the report |
 | Regression gate on the committed baseline | 37/37 checks, PASS at 3% tolerance |
 | Test suite | 73 passed, offline |
-| Docker appliance | `docker build -t twinsight:ci .` builds and runs the suite with zero network |
-| Real model scores | **not measured in Phase 1** — needs an OpenRouter key |
+| Docker appliance | `docker build -t twinsight:ci .` builds the pinned image and runs the suite; page rendering at run time makes zero network requests (the one-time image build fetches Python packages) |
+| Real model scores (full 240-pair sweep) | **not yet run** — Phase 2; a 40-pair live subset exists (below) |
 | Human audit κ | **not measured in Phase 1** — no ratings returned yet |
 
-Every number in the committed bundle comes from a run labelled **SYNTHETIC**: built-in
-stand-ins, not a model endpoint. Synthetic and live results are never mixed in one file,
-and no claim about model ability is made anywhere in the repository.
+Every number in the committed demo bundle comes from a run labelled **SYNTHETIC**:
+built-in stand-ins, not a model endpoint. Synthetic and live results are never mixed
+in one file. The one live result in the repository is the separate 40-pair subset
+below, kept in its own bundle (`reports/live-sample-nemotron/`).
+
+## Live sample (subset, real model) — separate from the synthetic bundle
+
+On 6 December 2026 the dataset was run against one real vision model:
+`nvidia/nemotron-3.5-super-vl:free` via OpenRouter's free tier, provider-pinned
+(78 of 80 calls served by Nvidia; 2 API errors scored unparseable). The subset is
+40 pairs from `twinsight-v0.3` (digest `17a22379`) — 5 pairs per property, 80 images.
+This is a smoke sample of the pipeline against a live endpoint, **not** the full
+240-pair sweep, and its numbers never enter the synthetic tables above.
+
+| Model | Base | Twin | Grounded (pair) | Prior-guess |
+|---|---|---|---|---|
+| `nvidia/nemotron-3.5-super-vl:free` (n=40) | 95% | 98% | **92%** (37/40, Wilson 80%–97%) | 2% |
+
+Single-frame scoring reads 95% where paired scoring reads 92% — a 2pp overstatement
+on this model at this size. Per property (paired accuracy, n=5 each):
+`affordance_state` 80% (base 100 / twin 80), `density_counting` 80% (base 80 /
+twin 100), `label_swap` 80% (base 80 / twin 100); `modal_occlusion`,
+`duplicate_label`, `scroll_dependence`, `focus_state` and `selection_state` 100%.
+Signal detection on binary items: d′ = 3.695, criterion c = −0.014.
+
+Honest reading: this is a capable model on this subset, and a criterion near zero
+means no prior bias was measured at n=40. Do not over-claim from it — per-property
+Wilson intervals at n=5 span 38%–96% (80% properties) and 57%–100% (100%
+properties), so property-level differences are not resolved. The full pinned
+240-pair sweep (Phase 2, 3–5 models) remains the measurement that counts. Bundle:
+`reports/live-sample-nemotron/` (`failure_map.md/json`, `predictions.jsonl`,
+`manifest.json`).
 
 ## Verify it in one command (no key, ~4 minutes)
 
@@ -65,6 +111,9 @@ docker compose run --rm twinsight all --pairs 30 --synthetic blind --run-name de
 # Build the appliance and run all 73 tests inside it:
 docker build -t twinsight:ci .
 ```
+
+`--pairs 30` means 30 pairs for each of the eight properties: 30 × 8 = 240 pairs
+(480 images).
 
 Then open:
 
@@ -89,11 +138,11 @@ python -m twinsight report --run-name live
 
 ## Why this is a data product, not a demo
 
-The generator is the asset: an archetype sweep plus eight property mutators produce
-pairs with structural ground truth, so scale is a rendering cost, not an annotation
-cost. The human-audit layer sits on top of that — a stratified sheet, agreement scoring
-and a κ gate — and the regression gate makes the whole thing usable as a CI check for
-UI agents rather than a one-off leaderboard.
+An archetype sweep plus eight property mutators produce pairs with structural ground
+truth, so scale costs rendering time, not annotation time. On top of that sit a
+stratified human-audit sheet (80 pairs, agreement scoring, a κ gate) and a regression
+gate that makes the dataset usable as a CI check for UI agents, not a one-off
+leaderboard.
 
 ## Evaluation Scope & Roadmap
 
@@ -111,7 +160,8 @@ the task set but does not compete with a VLM, and no human κ has been collected
 **Phase 2 — pinned frontier sweep.** Score three to five frontier multimodal models
 through the provider-pinned runner with `allow_fallbacks: false` and a `--max-usd 40`
 ceiling, publishing split pixel-versus-text accuracy per property. Every live result
-lands in its own `reports/live` bundle; no model claim is made before it does.
+lands in its own bundle. The 40-pair subset above is a pipeline smoke sample, not
+this sweep; no full-sweep model claim is made before it runs.
 
 **Phase 3 — scale and κ.** Collect multi-rater annotations on the 80-pair audit sheet
 for Cohen's κ calibration, then widen rendering to mobile viewports, additional locales

@@ -9,9 +9,9 @@
       "kind": "secondary",
       "text": "Help",
       "bbox": {
-        "x": 1210,
+        "x": 1209.828125,
         "y": 11,
-        "w": 50,
+        "w": 50.171875,
         "h": 29
       },
       "in_viewport": true,
@@ -27,7 +27,7 @@
       "bbox": {
         "x": 37,
         "y": 654,
-        "w": 78,
+        "w": 78.328125,
         "h": 29
       },
       "in_viewport": true,
@@ -41,9 +41,9 @@
       "kind": "secondary",
       "text": "Cancel",
       "bbox": {
-        "x": 123,
+        "x": 123.328125,
         "y": 654,
-        "w": 64,
+        "w": 64.640625,
         "h": 29
       },
       "in_viewport": true,
@@ -132,7 +132,7 @@
       "text": "Overview",
       "selected": false,
       "bbox": {
-        "x": 132.203125,
+        "x": 134.40625,
         "y": 11,
         "w": 80.1875,
         "h": 29
@@ -143,7 +143,7 @@
       "text": "Billing",
       "selected": false,
       "bbox": {
-        "x": 216.390625,
+        "x": 218.59375,
         "y": 11,
         "w": 60.6875,
         "h": 29
@@ -154,7 +154,7 @@
       "text": "Team",
       "selected": false,
       "bbox": {
-        "x": 281.078125,
+        "x": 283.28125,
         "y": 11,
         "w": 57.796875,
         "h": 29
@@ -165,7 +165,7 @@
       "text": "Audit",
       "selected": true,
       "bbox": {
-        "x": 342.875,
+        "x": 345.078125,
         "y": 11,
         "w": 59.21875,
         "h": 29
@@ -187,5 +187,5 @@
   "blocked_requests": [],
   "aria": "- text: Acme Console\n- tablist \"Sections\":\n  - tab \"Overview\"\n  - tab \"Billing\"\n  - tab \"Team\"\n  - tab \"Audit\" [selected]\n- button \"Help\"\n- tabpanel \"Audit\":\n  - heading \"Account details\" [level=2]\n  - text: Phone\n  - textbox \"Phone\"\n  - text: Work email\n  - textbox \"Work email\"\n  - text: Full name\n  - textbox \"Full name\"\n  - button \"Continue\"\n  - button \"Cancel\"\n  - heading \"Activity\" [level=2]\n  - text: Initech Stark Vandelay Wayne",
   "focus_name": null,
-  "image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/selection_state-009-lc.png"
+  "image": "D:\\Programs\\Capy\\workspace\\worktrees\\twinsight-cloud\\repo\\datasets\\twinsight-v0.3\\images\\selection_state-009-lc.png"
 }

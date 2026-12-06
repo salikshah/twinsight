@@ -1,14 +1,40 @@
 # TwinSight
 
-A UI-agent benchmark that scores **state reading, not appearance**. Every item is a
-pair of screenshots of the same application that differ in exactly one semantic
-property, so the correct answer is guaranteed to flip between the two frames. A model
-that answers from what UIs *usually* look like scores on the first frame and collapses
-on the second; the gap between the two is the measurement, and a single-frame
-benchmark cannot see it at all.
+TwinSight is a benchmark for UI agents and vision-language models that tests whether
+they read interface *state* — enabled, covered by a dialog, selected, focused — from
+a screenshot, instead of guessing what a UI usually shows.
 
-240 pairs, 480 rendered images, 8 properties, 30 pairs per property. Every image is
-synthetic: no customer data, no scraped screenshots.
+The problem: most GUI benchmarks show one screenshot per question. A model can score
+well by answering from habit ("the main button is usually clickable") without reading
+the screen, and a single-frame score cannot tell habit from reading.
+
+How TwinSight works, in three parts:
+
+1. **Counterfactual pairs.** Every item is the same synthetic page rendered twice with
+   exactly one semantic property flipped (a button disabled, a dialog opened over it,
+   a different tab selected). The correct answer must change between the two frames,
+   and an item counts only when both frames are answered correctly.
+2. **Dual-oracle ground truth.** Each answer is derived twice, independently — once
+   from the rendered DOM (geometry, computed style, hit-testing) and once from the
+   generating spec alone. A pair ships only if both paths agree and the answers flip,
+   so no human label sits between the generator and the ground truth.
+3. **Control arms.** Three zero-model scorers (blank, text-only, accessibility-tree)
+   with pre-registered fingerprints bound what each input channel can answer, so a
+   model result is always read against known floors.
+
+The rendering machinery (Playwright/Chromium, DOM APIs) is standard, assembled
+technology. What is new is the measurement design around it: paired frames with a
+guaranteed answer flip, the dual-oracle agreement requirement, pre-registered control
+fingerprints, and paired scoring — used as a CI regression gate for UI agents.
+
+240 pairs, 480 rendered images, 8 properties (30 pairs per property), 4 archetypes.
+Every image is synthetic: no customer data, no scraped screenshots.
+
+**Honest scope.** Phase 1 is complete and runs fully offline with synthetic stand-ins:
+it proves the generator, the dual oracle, the controls and the gate, and every number
+in the demo bundle is labelled SYNTHETIC. One real model has been run on a 40-pair
+live subset (`reports/live-sample-nemotron/`, summarised in `SUBMISSION.md`); the
+full 240-pair sweep is Phase 2 (3–5 models, provider-pinned, budget-capped).
 
 ## The pipeline
 
@@ -26,7 +52,7 @@ the twin inverts the base answer. The gates reject the run rather than repair it
 
 ## The insight
 
-Two design choices carry the benchmark, and both are cheap to verify.
+Two design choices make the labels trustworthy. Both are cheap to verify.
 
 **1. Paired rendering makes ground truth structural, not annotated.** The twin is
 produced by mutating the *spec* that generates the page, not by editing a screenshot.
@@ -44,7 +70,7 @@ properties perfectly and returns `unable` on the three that are decided by pixel
 
 | Arm | Pair accuracy | What that proves |
 |---|---|---|
-| `control_a11y` (tree only) | **100%** on affordance, duplicate_label, selection, focus, label_swap | those five are decidable from state alone |
+| `control_a11y` (tree only) | **62.5% overall** — **100%** on affordance, duplicate_label, selection, focus, label_swap | those five are decidable from state alone |
 | `control_a11y` (tree only) | explicit `unable` on occlusion, scroll, density | those three are genuinely pixel questions |
 | `control_ocr` (text only) | **100%** on label_swap and density_counting, **0%** on the other six | which items are text-answerable |
 | `control_blank` (nothing) | **0%** | the scoring gives nothing away |
@@ -61,15 +87,17 @@ python -m twinsight all --pairs 30 --synthetic blind --run-name demo
 # The same run in the pinned container; no host Playwright install.
 docker compose run --rm twinsight all --pairs 30 --synthetic blind --run-name demo
 
-# Build the container appliance offline:
+# Build the container appliance (image build fetches Python packages once;
+# page rendering inside the container makes zero network requests):
 docker build -t twinsight:ci .
 ```
 
 Rebuilds the dataset from scratch, runs the eight gates, scores a synthetic
 stand-in plus all three control arms, and writes a complete bundle. About four
-minutes on a laptop; needs Chromium via Playwright, no network, no secrets. The
-container pins the browser, OS, Python minor and font set, and `docker build` asserts
-zero network before it runs the suite.
+minutes on a laptop; needs Chromium via Playwright, no network at run time, no
+secrets. (`--pairs 30` means 30 pairs for each of the eight properties: 240
+pairs in total.) The container pins the browser, OS, Python minor and font
+set; once built, page rendering makes zero network requests.
 
 | Output | What a judge sees |
 |---|---|
@@ -156,7 +184,7 @@ failure:
 - `determinism` — two renders of the same spec are byte-identical
 - `no_network` — every page makes zero HTTP(S) requests (routes aborted; asserted)
 - `phash_separation` — base and twin are perceptually distinct (median pHash16
-  distance 58, median 0.74% of pixels changed, zero identical pairs)
+  distance 57, median 0.76% of pixels changed, zero identical pairs)
 - `M1_SPEC_LIE` — a lying spec is caught by the DOM/spec cross-check
 - `M2_BBOX_REMEASURE` — boxes are re-measured, not trusted
 - `M3_DISABLED_VISIBLE` — a disabled attribute survives into measured state
@@ -183,7 +211,7 @@ would be noise.
 
 ```bash
 python -m twinsight audit sample --per-property 10 --out audit/    # 80 pairs
-python -m twinsight audit score --payload audit/audit_payload.json --key audit/audit_key.json
+python -m twinsight audit score --annotations annotations-r1.json --key audit/audit_key.json
 ```
 
 Raters open `review_sheet.html`, answer three yes/no questions, mark a defect class and
@@ -229,7 +257,8 @@ counterfactual pairs, 480 renders, four archetypes, eight properties, 8/8 pipeli
 gates, 37/37 CI regression checks and 73 passing tests, packaged as a Docker
 appliance. Every number in `reports/demo` is labelled **SYNTHETIC**: built-in
 stand-ins, not a model endpoint. Phase 1 proves the generator, the dual oracle, the
-controls and the gate. It does not score a VLM.
+controls and the gate. It does not score a VLM at full scale (for the 40-pair live
+subset, see `SUBMISSION.md`).
 
 What Phase 1 covers, exactly:
 
@@ -256,7 +285,8 @@ What Phase 1 covers, exactly:
 **Phase 2 — pinned frontier sweep.** Score three to five frontier multimodal models
 through the provider-pinned runner (`allow_fallbacks: false`, `--max-usd 40`), publish
 split pixel-versus-text accuracy, and keep every result in its own `reports/live`
-bundle. No model claim is made until this sweep lands.
+bundle. No full-sweep model claim is made until it lands; the 40-pair live subset in
+`reports/live-sample-nemotron/` is a smoke sample, not the sweep.
 
 **Phase 3 — scale and κ.** Collect multi-rater annotations on the 80-pair audit sheet
 for Cohen's κ calibration, then widen rendering to mobile viewports, additional

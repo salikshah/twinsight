@@ -9,9 +9,9 @@
       "kind": "secondary",
       "text": "Help",
       "bbox": {
-        "x": 1210,
+        "x": 1209.828125,
         "y": 11,
-        "w": 50,
+        "w": 50.171875,
         "h": 29
       },
       "in_viewport": true,
@@ -27,7 +27,7 @@
       "bbox": {
         "x": 37,
         "y": 654,
-        "w": 124,
+        "w": 123.125,
         "h": 29
       },
       "in_viewport": true,
@@ -41,9 +41,9 @@
       "kind": "secondary",
       "text": "Cancel",
       "bbox": {
-        "x": 169,
+        "x": 168.125,
         "y": 654,
-        "w": 64,
+        "w": 64.640625,
         "h": 29
       },
       "in_viewport": true,
@@ -85,54 +85,14 @@
       "enabled": true
     }
   ],
-  "fields": [
-    {
-      "index": 0,
-      "label": "Password",
-      "bbox": {
-        "x": 37,
-        "y": 129,
-        "w": 526,
-        "h": 29
-      },
-      "in_viewport": true,
-      "focused": false,
-      "enabled": true
-    },
-    {
-      "index": 1,
-      "label": "Company",
-      "bbox": {
-        "x": 37,
-        "y": 182,
-        "w": 526,
-        "h": 29
-      },
-      "in_viewport": true,
-      "focused": false,
-      "enabled": true
-    },
-    {
-      "index": 2,
-      "label": "Work email",
-      "bbox": {
-        "x": 37,
-        "y": 235,
-        "w": 526,
-        "h": 29
-      },
-      "in_viewport": true,
-      "focused": false,
-      "enabled": true
-    }
-  ],
+  "fields": [],
   "tabs": [
     {
       "index": 0,
       "text": "Overview",
       "selected": true,
       "bbox": {
-        "x": 132.203125,
+        "x": 134.40625,
         "y": 11,
         "w": 83.828125,
         "h": 29
@@ -143,7 +103,7 @@
       "text": "Billing",
       "selected": false,
       "bbox": {
-        "x": 220.03125,
+        "x": 222.234375,
         "y": 11,
         "w": 60.6875,
         "h": 29
@@ -154,7 +114,7 @@
       "text": "Team",
       "selected": false,
       "bbox": {
-        "x": 284.71875,
+        "x": 286.921875,
         "y": 11,
         "w": 57.796875,
         "h": 29
@@ -165,7 +125,7 @@
       "text": "Audit",
       "selected": false,
       "bbox": {
-        "x": 346.515625,
+        "x": 348.71875,
         "y": 11,
         "w": 55.640625,
         "h": 29
@@ -183,9 +143,9 @@
     }
   },
   "focused": null,
-  "text": "Acme Console\nOverview\nBilling\nTeam\nAudit\nHelp\nAccount details\nPassword\nCompany\nWork email\nSubmit payment\nCancel\nActivity\nGlobex\nHooli\nSoylent\nNorthwind",
+  "text": "Acme Console\nOverview\nBilling\nTeam\nAudit\nHelp\nREVENUE\n$48.2k\nSEATS\n1,204\nCHURN\n1.8%\nPipeline\nGlobex\nHooli\nSoylent\nNorthwind\nFabrikam\nUmbrella\nSubmit payment\nCancel",
   "blocked_requests": [],
-  "aria": "- text: Acme Console\n- tablist \"Sections\":\n  - tab \"Overview\" [selected]\n  - tab \"Billing\"\n  - tab \"Team\"\n  - tab \"Audit\"\n- button \"Help\"\n- tabpanel \"Overview\":\n  - heading \"Account details\" [level=2]\n  - text: Password\n  - textbox \"Password\"\n  - text: Company\n  - textbox \"Company\"\n  - text: Work email\n  - textbox \"Work email\"\n  - button \"Submit payment\"\n  - button \"Cancel\"\n  - heading \"Activity\" [level=2]\n  - text: Globex Hooli Soylent Northwind",
+  "aria": "- text: Acme Console\n- tablist \"Sections\":\n  - tab \"Overview\" [selected]\n  - tab \"Billing\"\n  - tab \"Team\"\n  - tab \"Audit\"\n- button \"Help\"\n- tabpanel \"Overview\":\n  - text: Revenue $48.2k Seats 1,204 Churn 1.8%\n  - heading \"Pipeline\" [level=2]\n  - text: Globex Hooli Soylent Northwind Fabrikam Umbrella\n  - button \"Submit payment\"\n  - button \"Cancel\"",
   "focus_name": null,
-  "image": "/vercel/sandbox/repo/datasets/twinsight-v0.3/images/label_swap-022-dc-t.png"
+  "image": "D:\\Programs\\Capy\\workspace\\worktrees\\twinsight-cloud\\repo\\datasets\\twinsight-v0.3\\images\\label_swap-022-dc-t.png"
 }

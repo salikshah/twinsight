@@ -78,7 +78,7 @@ def cmd_run(a) -> int:
     if a.synthetic:
         engines = {f"synthetic_{a.synthetic}": Synthetic(a.synthetic)}
     else:
-        runner = Runner(RUNS / "cache", max_usd=a.max_usd)
+        runner = Runner(RUNS / "cache", max_usd=a.max_usd, dataset_dir=ds_dir)
         if not runner.available():
             _log("no OPENROUTER_API_KEY: cannot call models. "
                  "Use --synthetic to exercise the pipeline offline.")
@@ -127,7 +127,12 @@ def cmd_gate(a) -> int:
     preds = [json.loads(l) for l in
              (run_side / "predictions.jsonl").read_text().splitlines() if l]
     meta = json.loads((ds_dir / "dataset.json").read_text())
-    meta.update({"run_name": a.run_name, "synthetic": bool(a.synthetic),
+    manifest_path = run_side / "manifest.json"
+    if manifest_path.exists():
+        synthetic = bool(json.loads(manifest_path.read_text()).get("synthetic"))
+    else:
+        synthetic = bool(a.synthetic)
+    meta.update({"run_name": a.run_name, "synthetic": synthetic,
                  "digest": dataset_digest(ds_dir)})
 
     if a.write_baseline:
@@ -172,7 +177,8 @@ def cmd_audit_sample(a) -> int:
                                      overlap=a.overlap)
     out = Path(a.out)
     payload_path, key_path = sampler.write(payload, keydoc, out)
-    sheet_path = sheet.build(payload, out / "review_sheet.html", limit=a.limit)
+    sheet_path = sheet.build(payload, out / "review_sheet.html", limit=a.limit,
+                             dataset_dir=Path(a.dataset))
     invalid = sum(1 for v in keydoc["pairs"].values() if not v["oracle_valid"])
     _log(f"sampled {len(payload['pairs'])} pairs across "
          f"{len({p['property'] for p in payload['pairs']})} properties")
@@ -201,6 +207,22 @@ def cmd_audit_score(a) -> int:
     return 0 if summary["gate_status"] == "PASS" else 1
 
 
+def _primary_boxes(img_dir: Path, pair_id: str):
+    boxes = []
+    for suffix in ("", "-t"):
+        dom_path = img_dir / f"{pair_id}{suffix}.dom.json"
+        box = None
+        if dom_path.exists():
+            dom = json.loads(dom_path.read_text(encoding="utf-8"))
+            prim = next((a for a in dom.get("actions") or []
+                         if a.get("kind") == "primary" and a.get("bbox", {}).get("h", 0) > 0), None)
+            if prim:
+                b = prim["bbox"]
+                box = (b["x"], b["y"], b["w"], b["h"])
+        boxes.append(box)
+    return tuple(boxes)
+
+
 def cmd_report(a) -> int:
     ds_dir = Path(a.dataset)
     tasks = [json.loads(l) for l in Path(ds_dir, "tasks.jsonl").read_text().splitlines() if l]
@@ -219,8 +241,9 @@ def cmd_report(a) -> int:
     })
     path = failure_map.write(results, out, meta)
 
-    # gallery: worst pairs for the weakest tier
-    worst_tier = min(results, key=lambda k: results[k]["overall"].pair_accuracy)
+    # gallery: worst pairs for the weakest non-control tier
+    candidates = {k: v for k, v in results.items() if not k.startswith("control_")} or results
+    worst_tier = min(candidates, key=lambda k: candidates[k]["overall"].pair_accuracy)
     by_pair: dict[str, dict] = {}
     tmeta = {t["id"]: t for t in tasks}
     for p in preds:
@@ -236,9 +259,10 @@ def cmd_report(a) -> int:
     for pid, v in failures[: a.gallery]:
         prop = tmeta.get(f"{pid}", {}).get("property") or tmeta.get(f"{pid}-t", {}).get("property")
         pair_sheet(img_dir / f"{pid}.png", img_dir / f"{pid}-t.png",
-                   out / "gallery" / f"{count:02d}-{pid}.png", f"{prop} — {pid}",
-                   "both variants answered wrong: the pair exposes a prior, not a perception error",
-                   v["base"][0], v["twin"][0], v["base"][1], v["twin"][1])
+                   out / "gallery" / f"{count:02d}-{pid}.png", f"{prop} - {pid}",
+                   "both frames answered incorrectly under this tier",
+                   v["base"][0], v["twin"][0], v["base"][1], v["twin"][1],
+                   boxes=_primary_boxes(img_dir, pid))
         count += 1
     _log(f"failure map -> {path}")
     _log(f"gallery: {count} pairs under {out / 'gallery'}")

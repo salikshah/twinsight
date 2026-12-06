@@ -6,7 +6,7 @@
   "dataset": {
     "name": "twinsight-v0.3",
     "n_pairs": 240,
-    "digest": "fd25f1b81c1f8095705ba48fbdc6254f"
+    "digest": "17a22379557792549c010551a00eb363"
   },
   "integrity": {
     "n": 1920,
@@ -15,7 +15,18 @@
     "served_calls": 0,
     "served_drift": 0,
     "missing_usage": 0,
-    "cache_hit_rate": 0.0
+    "cache_hit_rate": 0.0,
+    "per_engine": {
+      "synthetic_blind": {
+        "n": 480,
+        "unparseable_rate": 0.0,
+        "error_rate": 0.0
+      }
+    },
+    "worst_unparseable_rate": 0.0,
+    "worst_unparseable_engine": "synthetic_blind",
+    "worst_error_rate": 0.0,
+    "worst_error_engine": "synthetic_blind"
   },
   "counts": {
     "checks": 37,
@@ -313,7 +324,7 @@
     {
       "ok": true,
       "scope": "integrity",
-      "detail": "unparseable rate 0.000 (limit 0.050)",
+      "detail": "unparseable rate 0.000 (limit 0.050, worst engine synthetic_blind, pooled 0.000); error rate 0.000 (limit 0.050, worst engine synthetic_blind, pooled 0.000)",
       "before": null,
       "after": null,
       "delta": null
