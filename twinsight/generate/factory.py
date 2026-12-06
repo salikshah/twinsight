@@ -1,8 +1,12 @@
 from __future__ import annotations
 
+import hashlib
 import random
+from typing import Literal
 
 from ..spec.schema import PROPERTIES, Action, Spec, Widget
+
+SeedMode = Literal["offset", "hashed"]
 
 NAMES = ("Northwind", "Contoso", "Fabrikam", "Initech", "Umbrella", "Globex",
          "Soylent", "Hooli", "Vandelay", "Wonka", "Stark", "Wayne")
@@ -129,12 +133,52 @@ def mutate(base: Spec) -> Spec:
     return base.model_copy(update={"id": base.id + "-t", "widget": w, "twin_of": base.id})
 
 
-def build_pairs(n_per_property: int, seed: int = 7) -> list[tuple[Spec, Spec]]:
+def derive_seed(master_seed: int, prop: str, index: int) -> int:
+    """Derive a per-pair seed from ``(master_seed, prop, index)`` via SHA-256.
+
+    The first 8 digest bytes (big-endian, unsigned) are the derived seed. The
+    payload is domain-separated with a version tag so a future format change
+    cannot silently reuse these values. Distinct triples collide only if a
+    64-bit truncation of SHA-256 collides, which is negligible at dataset
+    scale; the seed-independence tests pin the exact payload and assert
+    disjoint derived seeds (and disjoint base templates) for the exercised
+    master seeds.
+    """
+    if isinstance(master_seed, bool) or not isinstance(master_seed, int):
+        raise TypeError(f"master_seed must be int, got {type(master_seed).__name__}")
+    if not isinstance(prop, str):
+        raise TypeError(f"prop must be str, got {type(prop).__name__}")
+    if isinstance(index, bool) or not isinstance(index, int):
+        raise TypeError(f"index must be int, got {type(index).__name__}")
+    payload = f"twinsight-seed-v1:{master_seed}:{prop}:{index}".encode("utf-8")
+    return int.from_bytes(hashlib.sha256(payload).digest()[:8], "big")
+
+
+def _check_seed_mode(seed_mode: str) -> None:
+    if seed_mode not in ("offset", "hashed"):
+        raise ValueError(f"unknown seed_mode {seed_mode!r}, expected 'offset' or 'hashed'")
+
+
+def build_pairs(n_per_property: int, seed: int = 7,
+                seed_mode: SeedMode = "offset") -> list[tuple[Spec, Spec]]:
+    """Build ``n_per_property`` base/twin pairs for every property.
+
+    ``seed`` is the master seed. With the default legacy ``seed_mode="offset"``
+    the per-pair seed is ``seed + i``, so adjacent master seeds reuse the same
+    base templates (master 7 index 1 and master 8 index 0 both use seed 8).
+    That behaviour is retained as the default because the shipped v0.3 dataset
+    digest depends on it. With ``seed_mode="hashed"`` the per-pair seed is
+    ``derive_seed(seed, prop, i)`` instead, so different master seeds generate
+    independent templates; use it for any new dataset that must not overlap a
+    dataset built from another master seed.
+    """
+    _check_seed_mode(seed_mode)
     pairs = []
     themes = ("light", "dark")
     densities = ("comfortable", "compact")
     for prop in PROPERTIES:
         for i in range(n_per_property):
-            base = make_base(prop, seed + i, themes[i % 2], densities[(i // 2) % 2])
+            effective_seed = derive_seed(seed, prop, i) if seed_mode == "hashed" else seed + i
+            base = make_base(prop, effective_seed, themes[i % 2], densities[(i // 2) % 2])
             pairs.append((base, mutate(base)))
     return pairs
