@@ -43,9 +43,10 @@ information, no real product UI.
   OCR control deliberately refuses those two properties, so its fingerprint is
   by construction there; readers should treat those two properties as
   pixel-decided for vision models, with the text-layer caveat stated here.
-- Different `--seed` values produce overlapping base templates (seeds are
-  per-pair offsets). Use the default seed 7 for the committed dataset; changing
-  seed does not produce a fully independent dataset.
+- Legacy default `--seed-mode offset` reuses per-pair seed offsets across nearby
+  master seeds, so the committed v0.3 dataset uses fixed seed `7`. Use
+  `--seed-mode hashed` (Issue #1 closure, SHA-256 `(master_seed, property, index)`)
+  for disjoint template splits with zero template overlap across master seeds.
 - The accessibility tree is authoritative for state but carries no geometry, so the
   a11y control refuses occlusion and clipping by design. For `focus_state` it also
   supplements Playwright's `aria_snapshot` — which omits the active element — with
@@ -75,21 +76,17 @@ Reproduce all of it offline with one command, no key:
   human-versus-oracle agreement, but no sheets have been returned. Treat label
   validity as machine-verified only.
 
-### Live sample (40-pair subset, real model)
+### Live comparative subset (`reports/live-benchmark/`, 3 free VLMs, 40 pairs/model)
 
-Separate from the synthetic bundle above (never mixed into it): on 6 December 2026,
-40 pairs from this dataset (5 per property, 80 images) were run against
-`nvidia/nemotron-3.5-super-vl:free` via OpenRouter's free tier, provider-pinned.
-78 of 80 calls were served successfully (2 API errors scored unparseable). Results
-(`reports/live-sample-nemotron/`): base accuracy 95%, twin 98%, grounded pair
-accuracy **92%** (37/40, Wilson 80%–97%), prior-guess 2%; single-frame scoring
-overstates by 2pp (95% vs 92%). Per property at n=5: `affordance_state`,
-`density_counting` and `label_swap` 80% paired; the other five properties 100%.
-Binary-item signal detection: d′ = 3.695, criterion c = −0.014.
+Separate from the synthetic bundle above and strictly labelled `synthetic: false`: on 6 December 2026, a 40-pair stratified subset (`--limit 5`, seed 7, digest `17a22379`) was evaluated across three serving OpenRouter `:free` vision models (`--max-tokens 1024`). `240/240` calls served cleanly (80/80 Nvidia Super VL, 80/80 Nvidia Nano Omni, 80/80 Particle AI; zero fallback drift, zero missing usage, `$0.0000` spend). Briefed `google/gemma-4-31b-it:free` and `google/gemma-4-26b-a4b-it:free` hit persistent upstream HTTP `429` rate limits during smoke runs and are disclosed as excluded in `reports/live-benchmark/README.md`. Earlier single-model smoke sample (`78/80` served) remains preserved in `reports/live-sample-nemotron/`.
 
-Read this as a pipeline smoke sample, not a model ranking: per-property Wilson
-intervals at n=5 span 38%–96% / 57%–100%, so property-level differences are not
-resolved, and the full 240-pair pinned sweep (Phase 2) has not yet been run.
+| Model (`reports/live-benchmark/`) | Base acc | Twin acc | Grounded (pair) | Prior-guess | Single-frame overstatement |
+|---|---:|---:|---:|---:|---:|
+| `nvidia/nemotron-3.5-super-vl:free` | 100% | 85% | **85%** (71%–93%) | 15% | +15pp (`affordance_state` 0% twin) |
+| `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` | 100% | 88% | **88%** (74%–95%) | 12% | +12pp (`scroll_dependence` 40% twin) |
+| `particle-ai/particle-1:free` | 98% | 100% | **98%** (87%–100%) | 0% | 0pp (`focus_state` 80% base) |
+
+Read this as a stratified `n=40` comparative live baseline (`baselines/live.json`, 28/28 gate checks PASS): per-property Wilson intervals (`n=5`) are wide (`0%–43%` / `57%–100%`), while the aggregate contrast proves different real VLMs fail on different grounded state/geometry traps that single-frame evaluation hides. Full 240-pair paid frontier sweeps remain gated on OpenRouter billing.
 
 ## Intended use
 

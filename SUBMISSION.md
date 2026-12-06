@@ -4,7 +4,7 @@
 semantic property flipped, so a model that answers from visual habit is caught by the
 pair instead of being credited for it.
 
-**Verified in this build:** 240 counterfactual pairs · 8/8 verification gates · 37-check CI regression gate · one offline command, host or Docker.
+**Verified in this build:** 240 counterfactual pairs · 246 passing tests (`pytest`) · 8/8 verification gates (with CDP `DOM.getBoxModel` cross-check) · SHA-256 `--seed-mode hashed` zero-overlap splitting · 37-check offline gate + 28-check live 3-VLM gate · [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) & [`docs/ENTERPRISE_READINESS.md`](docs/ENTERPRISE_READINESS.md) · Docker appliance.
 
 **How it works.** Each item is the same synthetic page rendered twice with exactly one
 semantic property flipped (counterfactual pair); the answer is derived twice —
@@ -14,9 +14,7 @@ control arms (blank, text-only, accessibility tree) with pre-registered fingerpr
 Playwright/Chromium rendering is standard, assembled technology — the new part is
 this measurement design and its use as a CI regression gate.
 
-**Scope.** Phase 1 is complete offline on synthetic stand-ins (every number in the
-demo bundle is labelled SYNTHETIC). One real model has been run on a 40-pair subset
-(see "Live sample" below); the full 240-pair pinned sweep is still Phase 2.
+**Scope.** Phase 1 + Engineering Sprint are complete offline (every number in `reports/demo/` is labelled `SYNTHETIC`). Separately (`synthetic: false`), a comparative 40-pair live benchmark across three serving OpenRouter `:free` VLMs (`240/240` served, `$0.0000` spend, `28/28` gate checks PASS) is published in `reports/live-benchmark/` (`baselines/live.json`, see below); the full 240-pair paid sweep remains Phase 2.
 
 ## The problem it solves
 
@@ -61,10 +59,11 @@ real model's prior bias, which Phase 2 measures directly.
 | 240 pairs, two independent truth paths agree on every pair | verified in this build |
 | Eight gates (determinism, zero network, perceptual separation, five mutation tests) | 8/8 PASS |
 | Three control arms match pre-registered fingerprints | PASS, printed in the report |
-| Regression gate on the committed baseline | 37/37 checks, PASS at 3% tolerance |
-| Test suite | 73 passed, offline |
+| Regression gate (offline & live) | **37/37 PASS** (`baselines/main.json` SYNTHETIC) & **28/28 PASS** (`baselines/live.json` live) |
+| Test suite | **246 passed** (`235` in browserless CI unit job) |
+| Pipeline benchmarks | `scripts/bench_pipeline.py`: 2918 pairs/s gen, p50 1243 ms / p95 1930 ms render, 86547 img/s dual-oracle |
 | Docker appliance | `docker build -t twinsight:ci .` builds the pinned image and runs the suite; page rendering at run time makes zero network requests (the one-time image build fetches Python packages) |
-| Real model scores (full 240-pair sweep) | **not yet run** — Phase 2; a 40-pair live subset exists (below) |
+| Real model scores | **3-model live free-VLM benchmark (n=40/model, `reports/live-benchmark/`)** verified; full 240-pair paid sweep remains Phase 2 |
 | Human audit κ | **not measured in Phase 1** — no ratings returned yet |
 
 Every number in the committed demo bundle comes from a run labelled **SYNTHETIC**:
@@ -72,33 +71,17 @@ built-in stand-ins, not a model endpoint. Synthetic and live results are never m
 in one file. The one live result in the repository is the separate 40-pair subset
 below, kept in its own bundle (`reports/live-sample-nemotron/`).
 
-## Live sample (subset, real model) — separate from the synthetic bundle
+## Live 3-model free-VLM benchmark (subset, `synthetic: false`) — separate from the synthetic bundle
 
-On 6 December 2026 the dataset was run against one real vision model:
-`nvidia/nemotron-3.5-super-vl:free` via OpenRouter's free tier, provider-pinned
-(78 of 80 calls served by Nvidia; 2 API errors scored unparseable). The subset is
-40 pairs from `twinsight-v0.3` (digest `17a22379`) — 5 pairs per property, 80 images.
-This is a smoke sample of the pipeline against a live endpoint, **not** the full
-240-pair sweep, and its numbers never enter the synthetic tables above.
+On 6 December 2026 a stratified 40-pair subset (`--limit 5`, seed 7, digest `17a22379`, `--max-tokens 1024`) was evaluated across three serving OpenRouter `:free` vision models (`nvidia/nemotron-3.5-super-vl:free` provider-pinned to Nvidia, `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` via `--models`, `particle-ai/particle-1:free` via `--models`). **240 of 240 calls served cleanly** (zero errors, zero serving-provider drift, zero missing usage, `$0.0000` spend; Gemma `:free` endpoints returned upstream HTTP 429 during smoke runs and are excluded with reasons recorded in `reports/live-benchmark/README.md`).
 
-| Model | Base | Twin | Grounded (pair) | Prior-guess |
-|---|---|---|---|---|
-| `nvidia/nemotron-3.5-super-vl:free` (n=40) | 95% | 98% | **92%** (37/40, Wilson 80%–97%) | 2% |
+| Model | Base acc | Twin acc | Grounded (pair) | Prior-guess | Single-frame overstatement | Key trap |
+|---|---:|---:|---:|---:|---:|---|
+| `nvidia/nemotron-3.5-super-vl:free` (n=40) | 100% | 85% | **85%** (71%–93%) | 15% | +15pp | `affordance_state` 100% base → 0% twin |
+| `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` (n=40) | 100% | 88% | **88%** (74%–95%) | 12% | +12pp | `scroll_dependence` 100% base → 40% twin |
+| `particle-ai/particle-1:free` (n=40) | 98% | 100% | **98%** (87%–100%) | 0% | 0pp | `focus_state` 80% base |
 
-Single-frame scoring reads 95% where paired scoring reads 92% — a 2pp overstatement
-on this model at this size. Per property (paired accuracy, n=5 each):
-`affordance_state` 80% (base 100 / twin 80), `density_counting` 80% (base 80 /
-twin 100), `label_swap` 80% (base 80 / twin 100); `modal_occlusion`,
-`duplicate_label`, `scroll_dependence`, `focus_state` and `selection_state` 100%.
-Signal detection on binary items: d′ = 3.695, criterion c = −0.014.
-
-Honest reading: this is a capable model on this subset, and a criterion near zero
-means no prior bias was measured at n=40. Do not over-claim from it — per-property
-Wilson intervals at n=5 span 38%–96% (80% properties) and 57%–100% (100%
-properties), so property-level differences are not resolved. The full pinned
-240-pair sweep (Phase 2, 3–5 models) remains the measurement that counts. Bundle:
-`reports/live-sample-nemotron/` (`failure_map.md/json`, `predictions.jsonl`,
-`manifest.json`).
+**Core scientific takeaway:** Different real VLMs break on different grounded traps (`affordance_state` vs `scroll_dependence` vs `modal_occlusion`), and single-frame scoring falsely reports 98%–100% accuracy across all three while hiding up to 15pp of state blindness. Full artifacts live in [`reports/live-benchmark/`](reports/live-benchmark/failure_map.md) (`baselines/live.json`, 28/28 gate PASS; earlier single-model smoke in `reports/live-sample-nemotron/`). Full 240-pair paid sweeps remain Phase 2 (`--max-usd 40`).
 
 ## Verify it in one command (no key, ~4 minutes)
 

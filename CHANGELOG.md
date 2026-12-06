@@ -12,21 +12,17 @@ repository records support.
 
 ### Added
 
-- `scripts/bench_pipeline.py`: benchmarks pair generation rate, browser render
-  latency (p50/p95), dual-oracle verification time, pHash computation
-  throughput, and scorer/gate throughput. Writes `reports/benchmarks.json`
-  (schema `twinsight.benchmark/1`) and `docs/BENCHMARKS.md` from measurements
-  taken in the same run.
-- `docs/BENCHMARKS.md`: generated benchmark report for the run that produced
-  it; timings are host-specific.
-- `tests/test_audit_calibration.py`: multi-rater calibration tests for
-  `twinsight/audit/score.py` covering hand-computed Cohen's kappa matrices,
-  `clean_render_rate` threshold boundaries, the single-class oracle fallback,
-  `kappa_irr` boundaries and edge cases, duplicate/unknown annotation
-  handling, and annotation load/write.
-- This changelog.
+- **Multi-model free VLM evaluation & runner upgrade (`T1`):** Upgraded `twinsight/runner/client.py` and `twinsight/__main__.py` with configurable `--max-tokens` (default `1024`, included in cache keys so truncated runs are never reused), provider-pinned `:free` endpoints (`allow_fallbacks: false`), `--preset free-vlm` / `--tiers` / `--models` selection, deterministic pair-complete stratified `--limit` sampling, read-only OpenCode/env credential lookup, per-call telemetry, and error records instead of aborting sweeps. Executed a live 240-call sweep (`reports/live-benchmark/`, `baselines/live.json`, `synthetic: false`) across `nvidia/nemotron-3.5-super-vl:free` (85% paired), `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` (88% paired), and `particle-ai/particle-1:free` (98% paired) at n=40 pairs/model; `28/28` live gate checks pass.
+- **GitHub Issue #1 & #2 closures (`T2`):** Added domain-separated SHA-256 `derive_seed(master_seed, prop, index)` and `--seed-mode hashed` (`twinsight/generate/factory.py`, `pipeline.py`, `__main__.py`), keeping `--seed-mode offset` as default for v0.3 digest (`17a22379`) parity (`tests/test_seed_independence.py`). Unified `pipeline.validate_spec_dom`/`validate_pair` with `suite.M1_SPEC_LIE` & `M4_NOOP_TWIN`, added independent CDP `DOM.getBoxModel` box cross-checks in `Renderer.render()` + `M2_BBOX_REMEASURE`, and added pytest coverage across all 8 validation gates (`tests/test_validation_issue2.py`).
+- **Pipeline benchmarks & audit calibration (`T3`):** Added `scripts/bench_pipeline.py` (writes `reports/benchmarks.json` and [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)), multi-rater Cohen's kappa & `clean_render_rate` boundary suite (`tests/test_audit_calibration.py`), [`docs/ENTERPRISE_READINESS.md`](docs/ENTERPRISE_READINESS.md), and this Keep-a-Changelog file.
 
-No `twinsight/` package source changes in this sprint.
+### Changed
+
+- `twinsight/__main__.py` (`cmd_gate` / `cmd_report`) falls back to committed `reports/<run-name>/predictions.jsonl` when gitignored `runs/<run-name>/` is absent on fresh clones so `twinsight gate --run-name live-benchmark --baseline baselines/live.json` reproduces cleanly out of the box.
+
+### Removed
+
+- Removed accidental `twinsight-head.bundle` artifact swept into `03d1b19`.
 
 ## [0.3.0] - 2026-12-06
 

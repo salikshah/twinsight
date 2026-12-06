@@ -151,3 +151,41 @@ def test_every_property_still_flips_under_hashed_seeds():
 def test_build_pairs_rejects_unknown_seed_mode(seed_mode):
     with pytest.raises(ValueError, match="unknown seed_mode"):
         build_pairs(1, seed=7, seed_mode=seed_mode)
+
+
+def test_cli_forwards_seed_mode_flag(monkeypatch, tmp_path):
+    import json
+    from twinsight import __main__ as cli
+    seen = {}
+
+    class _Ds:
+        tasks = []
+        failures = []
+
+    def fake_build(pairs, out, seed=7, seed_mode="offset", **kwargs):
+        seen["build"] = (pairs, seed, seed_mode)
+        return _Ds()
+
+    def fake_validate(r, pairs, ds_path, work):
+        seen["validate_first"] = pairs[0][0].id
+        return {"gates": [{"name": "ok", "passed": True, "detail": "ok"}],
+                "phash": {"median": 10, "min": 10, "n_zero": 0}}
+
+    class _NoopRenderer:
+        def __enter__(self): return self
+        def __exit__(self, *args): return False
+
+    monkeypatch.setattr(cli, "build", fake_build)
+    monkeypatch.setattr(cli, "dataset_digest", lambda p: "0" * 32)
+    monkeypatch.setattr(cli, "Renderer", _NoopRenderer)
+    monkeypatch.setattr(cli.suite, "run_all", fake_validate)
+
+    out_dir = tmp_path / "ds"
+    out_dir.mkdir()
+    assert cli.main(["build", "--pairs", "1", "--seed", "7", "--seed-mode", "hashed", "--out", str(out_dir)]) == 0
+    assert seen["build"] == (1, 7, "hashed")
+    meta = json.loads((out_dir / "dataset.json").read_text(encoding="utf-8"))
+    assert meta["seed_mode"] == "hashed"
+
+    assert cli.main(["validate", "--pairs", "1", "--seed", "7", "--seed-mode", "hashed", "--out", str(out_dir)]) == 0
+    assert seen["validate_first"].startswith(f"affordance_state-{derive_seed(7, 'affordance_state', 0)}-")

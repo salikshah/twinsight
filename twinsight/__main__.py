@@ -28,7 +28,8 @@ def _log(msg: str) -> None:
 
 def cmd_build(a) -> int:
     t0 = time.time()
-    ds = build(a.pairs, Path(a.out), seed=a.seed,
+    seed_mode = getattr(a, "seed_mode", "offset")
+    ds = build(a.pairs, Path(a.out), seed=a.seed, seed_mode=seed_mode,
                progress=lambda i, n: _log(f"  rendered {i * 2}/{n * 2} pages"))
     digest = dataset_digest(Path(a.out))
     meta = {
@@ -37,6 +38,7 @@ def cmd_build(a) -> int:
         "n_pairs": len(ds.tasks) // 2,
         "n_images": len(ds.tasks),
         "seed": a.seed,
+        "seed_mode": seed_mode,
         "viewport": [1280, 720],
         "licence": "Apache-2.0",
         "digest": digest,
@@ -54,7 +56,7 @@ def cmd_build(a) -> int:
 
 
 def cmd_validate(a) -> int:
-    pairs = build_pairs(a.pairs, seed=a.seed)
+    pairs = build_pairs(a.pairs, seed=a.seed, seed_mode=getattr(a, "seed_mode", "offset"))
     work = Path(a.out)
     with Renderer() as r:
         res = suite.run_all(r, pairs, Path(a.dataset) if a.dataset else work, work)
@@ -170,6 +172,8 @@ def cmd_gate(a) -> int:
     tasks = [json.loads(l) for l in (ds_dir / "tasks.jsonl").read_text().splitlines() if l]
     run_dir = REPORTS / a.run_name
     run_side = RUNS / a.run_name
+    if not (run_side / "predictions.jsonl").exists() and (run_dir / "predictions.jsonl").exists():
+        run_side = run_dir
     preds = [json.loads(l) for l in
              (run_side / "predictions.jsonl").read_text().splitlines() if l]
     meta = json.loads((ds_dir / "dataset.json").read_text())
@@ -273,6 +277,8 @@ def cmd_report(a) -> int:
     ds_dir = Path(a.dataset)
     tasks = [json.loads(l) for l in Path(ds_dir, "tasks.jsonl").read_text().splitlines() if l]
     run_dir = RUNS / a.run_name
+    if not (run_dir / "predictions.jsonl").exists() and (REPORTS / a.run_name / "predictions.jsonl").exists():
+        run_dir = REPORTS / a.run_name
     preds = [json.loads(l) for l in (run_dir / "predictions.jsonl").read_text().splitlines() if l]
     meta = json.loads(Path(ds_dir, "dataset.json").read_text())
 
@@ -345,6 +351,8 @@ def main(argv=None) -> int:
     def common(sp):
         sp.add_argument("--pairs", type=int, default=30, help="pairs per property")
         sp.add_argument("--seed", type=int, default=7)
+        sp.add_argument("--seed-mode", choices=["offset", "hashed"], default="offset",
+                        help="seed derivation mode: offset (legacy v0.3) or hashed (SHA-256 zero-overlap)")
         sp.add_argument("--dataset", default="datasets/twinsight-v0.3")
 
     al = sub.add_parser("all", help="offline demo: build, validate, synthetic run, "

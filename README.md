@@ -30,11 +30,7 @@ fingerprints, and paired scoring — used as a CI regression gate for UI agents.
 240 pairs, 480 rendered images, 8 properties (30 pairs per property), 4 archetypes.
 Every image is synthetic: no customer data, no scraped screenshots.
 
-**Honest scope.** Phase 1 is complete and runs fully offline with synthetic stand-ins:
-it proves the generator, the dual oracle, the controls and the gate, and every number
-in the demo bundle is labelled SYNTHETIC. One real model has been run on a 40-pair
-live subset (`reports/live-sample-nemotron/`, summarised in `SUBMISSION.md`); the
-full 240-pair sweep is Phase 2 (3–5 models, provider-pinned, budget-capped).
+**Honest scope.** Phase 1 + our hardening sprint are complete offline (`246` tests, 8/8 gates, `37/37` offline regression checks, CDP `DOM.getBoxModel` geometry cross-check, `--seed-mode hashed` zero-overlap splitting, pipeline benchmarks): demo numbers in `reports/demo/` are labelled SYNTHETIC. Separately (`synthetic: false`), a comparative 40-pair live free-VLM benchmark across three serving OpenRouter endpoints (`nvidia/nemotron-3.5-super-vl:free`, `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`, `particle-ai/particle-1:free`, 240/240 calls served, `28/28` live gate checks PASS) is published in [`reports/live-benchmark/`](reports/live-benchmark/README.md) (`baselines/live.json`, `$0.0000` spend); full 240-pair paid frontier sweeps remain gated on OpenRouter billing (see Phase 2 and [`docs/ENTERPRISE_READINESS.md`](docs/ENTERPRISE_READINESS.md)).
 
 ## The pipeline
 
@@ -110,18 +106,21 @@ set; once built, page rendering makes zero network requests.
 > stand-ins, not from a model endpoint. It proves the pipeline and the controls; it
 > says nothing about any VLM. Synthetic and live numbers are never mixed in one file.
 
-### Run real models
+### Run real or free vision models
 
 ```bash
-export OPENROUTER_API_KEY=sk-or-...            # your key, never committed
-python -m twinsight tiers                      # print the pinned model/provider table
-python -m twinsight run --run-name live --controls --max-usd 20
-python -m twinsight report --run-name live     # -> reports/live/failure_map.md
+export OPENROUTER_API_KEY=sk-or-...            # or OpenCode credential store
+python -m twinsight tiers                      # print the pinned paid + free model table
+python -m twinsight run --run-name live --preset free-vlm --limit 5 --max-tokens 1024
+python -m twinsight run --run-name custom --models nvidia/nemotron-3.5-super-vl:free,nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,particle-ai/particle-1:free --limit 5
+python -m twinsight report --run-name live-benchmark
+python -m twinsight gate --run-name live-benchmark --dataset datasets/twinsight-v0.3 --baseline baselines/live.json
 ```
 
-`run` pins one serving provider per model with `allow_fallbacks: false`, records the
-provider that actually served each call, caches transcripts, and stops at the spend
-ceiling. `--max-usd` is a hard stop, not an estimate.
+`run` pins verified providers with `allow_fallbacks: false`, records the actual
+serving provider and token usage on every call, isolates cache keys by budget and
+provider pin, supports pair-complete stratified sampling (`--limit`), and enforces
+`--max-usd` as a hard spend cap. For `--seed-mode hashed`, see `python -m twinsight build --help`.
 
 ## What the controls found: a text shortcut on `density_counting`
 
@@ -185,10 +184,10 @@ failure:
 - `no_network` — every page makes zero HTTP(S) requests (routes aborted; asserted)
 - `phash_separation` — base and twin are perceptually distinct (median pHash16
   distance 57, median 0.76% of pixels changed, zero identical pairs)
-- `M1_SPEC_LIE` — a lying spec is caught by the DOM/spec cross-check
-- `M2_BBOX_REMEASURE` — boxes are re-measured, not trusted
+- `M1_SPEC_LIE` — a lying spec is caught by the DOM/spec cross-check (unified via `pipeline.validate_spec_dom`)
+- `M2_BBOX_REMEASURE` — boxes are re-measured and cross-checked against independent CDP `DOM.getBoxModel` (`max_delta=0.0px`)
 - `M3_DISABLED_VISIBLE` — a disabled attribute survives into measured state
-- `M4_NOOP_TWIN` — an unmutated twin is caught by the flip assertion
+- `M4_NOOP_TWIN` — an unmutated twin is caught by the flip assertion (`pipeline.validate_pair`)
 - `M5_OCCLUSION` — occlusion is found by hit testing, not assumed from the spec
 
 Each of the three control arms also has a pre-registered fingerprint, and the failure
@@ -252,13 +251,7 @@ were run locally and in the cloud sandbox recorded in `SUBMISSION_STATUS.md`.
 
 ## Evaluation Scope & Roadmap
 
-**Phase 1 — complete and reproducible offline.** The committed baseline is 240
-counterfactual pairs, 480 renders, four archetypes, eight properties, 8/8 pipeline
-gates, 37/37 CI regression checks and 73 passing tests, packaged as a Docker
-appliance. Every number in `reports/demo` is labelled **SYNTHETIC**: built-in
-stand-ins, not a model endpoint. Phase 1 proves the generator, the dual oracle, the
-controls and the gate. It does not score a VLM at full scale (for the 40-pair live
-subset, see `SUBMISSION.md`).
+**Phase 1 + Sprint — complete and reproducible offline (`246` tests PASS).** The committed baseline is 240 counterfactual pairs, 480 renders, four archetypes, eight properties, SHA-256 zero-overlap split option (`--seed-mode hashed`), dual DOM/spec + independent CDP `DOM.getBoxModel` verification, 8/8 pipeline gates, 37/37 offline regression checks, reproducible benchmarks ([`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)), Keep-a-Changelog history ([`CHANGELOG.md`](CHANGELOG.md)), enterprise CI architecture ([`docs/ENTERPRISE_READINESS.md`](docs/ENTERPRISE_READINESS.md)), and a Docker appliance. Every number in `reports/demo/` is labelled **SYNTHETIC**. Separately (`synthetic: false`), `reports/live-benchmark/` (`baselines/live.json`, 28/28 gate PASS) measures three serving OpenRouter `:free` models at n=40 pairs/model (240/240 served calls: `Super VL` 85% with `-15pp` unpaired gap on `affordance_state`, `Nano Omni` 88% with `-12pp` gap on `scroll_dependence`, `Particle 1` 98%).
 
 What Phase 1 covers, exactly:
 
