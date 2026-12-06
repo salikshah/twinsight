@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0"></a>
+  <a href="https://youtu.be/0Ivc_Ty87Xg"><img src="https://img.shields.io/badge/Demo_Video-YouTube-red.svg" alt="TwinSight Demo Video"></a>
   <img src="https://img.shields.io/badge/Python-3.11%2B-blue.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Oracle-DOM_%2B_CDP_%2B_Spec-teal.svg" alt="Dual DOM + CDP + Spec Oracle">
   <img src="https://img.shields.io/badge/CI_Gate-37_Offline_%2B_28_Live_Checks-green.svg" alt="CI Gate">
@@ -15,6 +16,7 @@
 
 <p align="center">
   An item counts only when the model gets <em>both</em> frames right—exposing blind spots hidden behind 100% single-frame scores.<br/>
+  <strong><a href="https://youtu.be/0Ivc_Ty87Xg">Watch Demo Video (2m 08s)</a></strong> · <strong><a href="reports/TwinSight_Innodata_Submission.pdf">Submission Deck (PDF)</a></strong> · <strong><a href="SUBMISSION.md">Technical Report</a></strong><br/>
   Compatible with <strong>OpenRouter VLMs</strong> · <strong>Playwright Chromium</strong> · <strong>Chrome DevTools Protocol</strong> · <strong>Accessibility Trees</strong> · <strong>Docker</strong>
 </p>
 

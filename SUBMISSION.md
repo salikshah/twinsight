@@ -4,6 +4,8 @@
 
 TwinSight renders paired web screens (`Base` and `Twin`) from one declarative JSON specification (`twinsight-v0.3`, `240` pairs / `480` renders across `4` UI archetypes and `8` properties) where exactly one semantic property flips, causing the ground-truth answer to invert (`YES` -> `NO`). An evaluation task passes only when the vision model answers **both** frames correctly.
 
+**Demo Video:** [TwinSight: Demo (YouTube)](https://youtu.be/0Ivc_Ty87Xg) · **Submission Deck:** [`reports/TwinSight_Innodata_Submission.pdf`](reports/TwinSight_Innodata_Submission.pdf)
+
 ---
 
 ## Key Verified Findings
