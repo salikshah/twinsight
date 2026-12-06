@@ -5,7 +5,10 @@ import json
 import pytest
 
 from twinsight.gate import integrity
-from twinsight.runner.client import TIERS, BudgetExceeded, Runner
+from twinsight.runner.client import (DEFAULT_MAX_TOKENS, FREE_TIER_KEYS, PRESETS,
+                                     TIERS, BudgetExceeded, Runner, error_record,
+                                     key_from_opencode_db, manifest, resolve_api_key,
+                                     resolve_tiers, stratified_limit, tier_for_model)
 
 
 class Flaky:
@@ -16,6 +19,7 @@ class Flaky:
         self.error = error
         self.payload = payload or _payload()
         self.calls = 0
+        self.bodies: list[dict] = []
         self.chat = self
 
     @property
@@ -24,6 +28,7 @@ class Flaky:
 
     def create(self, **body):
         self.calls += 1
+        self.bodies.append(body)
         if self.calls <= self.failures:
             raise self.error
         return _Model(self.payload)
@@ -62,8 +67,9 @@ def task(tmp_path):
 
 
 def _runner(tmp_path, fake, **kw):
+    kw.setdefault("retry_sleep", 0)
     return Runner(tmp_path / "cache", api_key="test", client_factory=lambda: fake,
-                  retry_sleep=0, **kw)
+                  **kw)
 
 
 def test_recovers_from_transient_429(tmp_path, task):
@@ -151,3 +157,224 @@ def test_no_sleep_after_the_final_attempt(tmp_path, task, monkeypatch):
         r.ask(TIERS["frontier_anthropic"], task)
     assert fake.calls == 3
     assert slept == [1.0, 2.0]
+
+
+def test_default_max_tokens_is_1024_not_the_truncating_300(tmp_path, task):
+    fake = Flaky(0, Exception())
+    rec = _runner(tmp_path, fake).ask(TIERS["frontier_anthropic"], task)
+    assert DEFAULT_MAX_TOKENS == 1024
+    assert fake.bodies[0]["max_tokens"] == 1024
+    assert rec["max_tokens"] == 1024
+    assert rec["attempts"] == 1
+
+
+def test_max_tokens_is_configurable_and_part_of_the_cache_key(tmp_path, task):
+    fake = Flaky(0, Exception())
+    small = _runner(tmp_path, fake, max_tokens=300)
+    assert small.ask(TIERS["frontier_anthropic"], task)["max_tokens"] == 300
+    # Same budget: served from cache, no second call.
+    assert _runner(tmp_path, fake, max_tokens=300).ask(
+        TIERS["frontier_anthropic"], task)["cached"] is True
+    assert fake.calls == 1
+    # A larger budget is a different request: the 300-token result (possibly
+    # truncated mid-JSON) must never be reused for it.
+    big = _runner(tmp_path, fake, max_tokens=1024)
+    rec = big.ask(TIERS["frontier_anthropic"], task)
+    assert rec["cached"] is False
+    assert rec["max_tokens"] == 1024
+    assert fake.calls == 2
+    assert [b["max_tokens"] for b in fake.bodies] == [300, 1024]
+
+
+def test_attempts_are_recorded_through_retries(tmp_path, task):
+    fake = Flaky(2, Exception("429 rate limited"))
+    rec = _runner(tmp_path, fake).ask(TIERS["frontier_anthropic"], task)
+    assert rec["attempts"] == 3
+
+
+@pytest.mark.parametrize("kw", [{"max_tokens": 0}, {"max_tokens": -5},
+                                {"retries": 0}, {"retries": -1},
+                                {"retry_sleep": -0.1}])
+def test_invalid_runner_budgets_are_rejected(tmp_path, kw):
+    with pytest.raises(ValueError):
+        _runner(tmp_path, Flaky(0, Exception()), **kw)
+
+
+def test_free_vlm_tiers_are_pinned_zero_priced_and_preset_addressable():
+    assert set(FREE_TIER_KEYS) == {
+        "free_nemotron_3_5_super_vl", "free_gemma_4_31b_it",
+        "free_gemma_4_26b_a4b_it"}
+    assert PRESETS["free-vlm"] == FREE_TIER_KEYS
+    expected_models = {
+        "nvidia/nemotron-3.5-super-vl:free",
+        "google/gemma-4-31b-it:free",
+        "google/gemma-4-26b-a4b-it:free",
+    }
+    tiers = resolve_tiers(preset="free-vlm")
+    assert {t.model for t in tiers} == expected_models
+    for tier in tiers:
+        assert tier.model.endswith(":free")
+        assert tier.provider_slug  # pinned, never silently unpinned
+        assert tier.supports_temperature
+    assert resolve_tiers(preset="free") == tiers
+
+
+def test_free_tier_sends_its_provider_pin(tmp_path, task):
+    fake = Flaky(0, Exception())
+    rec = _runner(tmp_path, fake).ask(TIERS["free_gemma_4_31b_it"], task)
+    provider = fake.bodies[0]["extra_body"]["provider"]
+    assert provider == {"only": ["google-ai-studio"], "allow_fallbacks": False,
+                        "sort": "price"}
+    assert rec["provider_pin"] == "google-ai-studio"
+    assert rec["requested_model"] == "google/gemma-4-31b-it:free"
+
+
+def test_custom_model_is_unpinned_and_sends_no_provider_or_temperature(tmp_path, task):
+    tier = tier_for_model("acme/custom-vl-1")
+    assert tier.key == "acme_custom_vl_1"
+    assert tier.provider_slug == ""
+    assert tier.supports_temperature is False
+    fake = Flaky(0, Exception())
+    rec = _runner(tmp_path, fake).ask(tier, task)
+    assert "extra_body" not in fake.bodies[0]
+    assert "temperature" not in fake.bodies[0]
+    assert "seed" not in fake.bodies[0]
+    assert rec["provider_pin"] is None
+    assert rec["requested_model"] == "acme/custom-vl-1"
+
+
+def test_known_model_id_resolves_to_its_pinned_tier():
+    tier = tier_for_model("nvidia/nemotron-3.5-super-vl:free")
+    assert tier.key == "free_nemotron_3_5_super_vl"
+    assert tier.provider_slug == "nvidia"
+
+
+def test_resolve_tiers_models_preset_tiers_and_default():
+    by_models = resolve_tiers(models=["google/gemma-4-31b-it:free", "acme/x-1,acme/y-2"])
+    assert [t.key for t in by_models] == [
+        "free_gemma_4_31b_it", "acme_x_1", "acme_y_2"]
+    by_tiers = resolve_tiers(tiers=["free_nemotron_3_5_super_vl"])
+    assert [t.model for t in by_tiers] == ["nvidia/nemotron-3.5-super-vl:free"]
+    default = resolve_tiers()
+    assert [t.model for t in default] == [
+        "anthropic/claude-sonnet-5.5", "openai/gpt-6.2-sol",
+        "google/gemini-3.8-flash", "qwen/qwen3-vl-235b-a22b-instruct",
+        "bytedance/ui-tars-1.5-7b"]  # free tiers are opt-in, never in a bare default
+    assert resolve_tiers(models=["acme/x-1", "acme/x-1"]) == resolve_tiers(
+        models=["acme/x-1"])  # deduped
+
+
+def test_resolve_tiers_rejects_unknown_names():
+    with pytest.raises(ValueError, match="unknown tier"):
+        resolve_tiers(tiers=["nope"])
+    with pytest.raises(ValueError, match="unknown preset"):
+        resolve_tiers(preset="nope")
+
+
+def _roster():
+    tasks = []
+    for prop in ("alpha", "beta"):
+        for n in range(4):
+            for variant in ("base", "twin"):
+                tasks.append({"id": f"{prop}-{n}-{variant}", "pair_id": f"{prop}-{n}",
+                              "property": prop, "variant": variant})
+    return tasks
+
+
+def test_stratified_limit_keeps_pairs_stratifies_and_is_deterministic():
+    tasks = _roster()
+    picked = stratified_limit(tasks, 1, seed=7)
+    assert len(picked) == 4  # 1 pair/property x 2 properties x 2 frames
+    for prop in ("alpha", "beta"):
+        pairs = {t["pair_id"] for t in picked if t["property"] == prop}
+        assert len(pairs) == 1
+        variants = {t["variant"] for t in picked if t["pair_id"] in pairs}
+        assert variants == {"base", "twin"}  # a pair is never split
+    assert [t["id"] for t in stratified_limit(tasks, 1, seed=7)] == [
+        t["id"] for t in picked]
+    assert [t["id"] for t in picked] == [
+        t["id"] for t in tasks if t in picked]  # input order preserved
+    widened = stratified_limit(tasks, 2, seed=7)
+    assert {t["pair_id"] for t in picked} <= {t["pair_id"] for t in widened}
+
+
+def test_stratified_limit_edges():
+    tasks = _roster()
+    assert stratified_limit(tasks, None) == tasks
+    assert stratified_limit(tasks, 0) == []
+    assert stratified_limit(tasks, 99) == tasks
+    with pytest.raises(ValueError, match="limit"):
+        stratified_limit(tasks, -1)
+
+
+def test_error_record_is_scored_unparseable_and_keeps_the_reason(task):
+    rec = error_record(TIERS["free_nemotron_3_5_super_vl"], task,
+                       RuntimeError("429 rate limit exceeded"))
+    assert rec["pred"] == "unparseable"
+    assert rec["finish_reason"] == "error"
+    assert rec["served_model"] is None
+    assert rec["provider_pin"] == "nvidia"
+    assert "429" in rec["error"]
+    assert integrity([{**rec, "engine": "free_nemotron_3_5_super_vl"}])["error_rate"] == 1.0
+
+
+def test_records_and_manifest_never_contain_the_api_key(tmp_path, task):
+    secret = "testsecret-do-not-leak-value"
+    fake = Flaky(0, Exception())
+    runner = Runner(tmp_path / "cache", api_key=secret,
+                    client_factory=lambda: fake, retry_sleep=0)
+    rec = runner.ask(TIERS["free_nemotron_3_5_super_vl"], task)
+    man = manifest({}, ["free_nemotron_3_5_super_vl"], 1,
+                   [TIERS["free_nemotron_3_5_super_vl"]], 0.0, False,
+                   max_tokens=1024, preset="free-vlm")
+    assert secret not in json.dumps(rec)
+    assert secret not in json.dumps(man)
+    assert man["max_tokens"] == 1024
+    assert man["preset"] == "free-vlm"
+    assert man["tiers"][0]["provider"] == "nvidia"
+
+
+def test_api_key_resolution_precedence_and_fallbacks(tmp_path):
+    auth = tmp_path / "auth.json"
+    auth.write_text(json.dumps({"openrouter": {"type": "api", "key": "authfile-test-key"}}))
+    assert resolve_api_key("explicit", environ={"OPENROUTER_API_KEY": "env"},
+                           auth_paths=[auth]) == "explicit"
+    assert resolve_api_key(environ={"OPENROUTER_API_KEY": " env-key "},
+                           auth_paths=[auth]) == "env-key"
+    assert resolve_api_key(environ={}, auth_paths=[auth]) == "authfile-test-key"
+    # Malformed auth file falls through instead of crashing.
+    auth.write_text("{nope")
+    assert resolve_api_key(environ={}, auth_paths=[auth],
+                           db_paths=[tmp_path / "missing.db"]) is None
+
+
+def test_api_key_from_opencode_db(tmp_path):
+    db = tmp_path / "opencode.db"
+    import sqlite3
+    con = sqlite3.connect(db)
+    con.execute("CREATE TABLE credential (integration_id TEXT, value TEXT, "
+                "time_created INTEGER)")
+    con.execute("INSERT INTO credential VALUES (?, ?, ?)",
+                ("openrouter", json.dumps({"type": "api", "key": "db-test-key"}), 1))
+    con.execute("INSERT INTO credential VALUES (?, ?, ?)",
+                ("vercel", json.dumps({"type": "api", "key": "vck-other"}), 2))
+    con.commit()
+    con.close()
+    assert key_from_opencode_db(db) == "db-test-key"
+    assert resolve_api_key(environ={}, auth_paths=[tmp_path / "absent.json"],
+                           db_paths=[db]) == "db-test-key"
+    assert key_from_opencode_db(tmp_path / "absent.db") is None
+
+
+def test_cli_run_rejects_unknown_tier_without_creating_a_run(tmp_path):
+    from twinsight.__main__ import main
+    name = "cli-reject-test"
+    rc = main(["run", "--tiers", "no-such-tier", "--run-name", name])
+    assert rc == 2
+    import pathlib
+    assert not pathlib.Path("runs", name).exists()
+
+
+def test_cli_run_rejects_non_positive_max_tokens(tmp_path):
+    from twinsight.__main__ import main
+    assert main(["run", "--max-tokens", "0", "--run-name", "cli-reject-test"]) == 2

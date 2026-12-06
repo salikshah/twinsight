@@ -12,8 +12,9 @@ from .pipeline import build
 from .render.browser import Renderer
 from .report import failure_map
 from .report.gallery import pair_sheet
-from .runner.client import (TIERS, BudgetExceeded, Runner, Synthetic, dump_tiers,
-                            manifest)
+from .runner.client import (DEFAULT_MAX_TOKENS, PRESETS, TIERS, BudgetExceeded,
+                            Runner, Synthetic, dump_tiers, error_record, manifest,
+                            resolve_tiers, stratified_limit)
 from .validate import suite
 
 ROOT = Path("datasets")
@@ -68,54 +69,99 @@ def cmd_validate(a) -> int:
 def cmd_run(a) -> int:
     ds_dir = Path(a.dataset)
     tasks = [json.loads(l) for l in Path(ds_dir, "tasks.jsonl").read_text().splitlines() if l]
+    # New selection/budget options are read via getattr so namespaces built by
+    # older callers (cmd_all copies) keep working without every field present.
+    max_tokens = getattr(a, "max_tokens", DEFAULT_MAX_TOKENS)
+    limit = getattr(a, "limit", None)
+    seed = getattr(a, "seed", 7)
+    if max_tokens is None or max_tokens <= 0:
+        _log(f"--max-tokens must be > 0, got {max_tokens!r}")
+        return 2
+    try:
+        tiers = resolve_tiers(models=getattr(a, "models", None),
+                              preset=getattr(a, "preset", None),
+                              tiers=getattr(a, "tiers", None))
+        selected = stratified_limit(tasks, limit, seed=seed)
+    except ValueError as exc:
+        _log(str(exc))
+        return 2
+    ds_meta = json.loads((ds_dir / "dataset.json").read_text())
     run_dir = RUNS / a.run_name
     run_dir.mkdir(parents=True, exist_ok=True)
-    tiers = [TIERS[k] for k in a.tiers] if a.tiers else list(TIERS.values())
-    ds_meta = json.loads((ds_dir / "dataset.json").read_text())
 
     spent = 0.0
     runner = None
     if a.synthetic:
         engines = {f"synthetic_{a.synthetic}": Synthetic(a.synthetic)}
     else:
-        runner = Runner(RUNS / "cache", max_usd=a.max_usd, dataset_dir=ds_dir)
+        runner = Runner(RUNS / "cache", max_usd=a.max_usd, dataset_dir=ds_dir,
+                        max_tokens=max_tokens,
+                        retry_sleep=getattr(a, "retry_sleep", 1.5))
         if not runner.available():
-            _log("no OPENROUTER_API_KEY: cannot call models. "
+            _log("no OpenRouter API key found (env OPENROUTER_API_KEY or the "
+                 "local OpenCode credential store): cannot call models. "
                  "Use --synthetic to exercise the pipeline offline.")
             return 2
         engines = {t.key: runner for t in tiers}
 
-    if a.controls:
+    if getattr(a, "controls", False):
         from .validate.controls import A11yOracle, BlankCanvas, OCROnly
         engines = {**{c.name: c for c in (BlankCanvas(), OCROnly(), A11yOracle())},
                    **engines}
 
     preds = []
     stopped = None
-    try:
-        for name, engine in engines.items():
-            for i, t in enumerate(tasks):
-                tier = TIERS.get(name) or next(iter(tiers))
+    n_errors = 0
+    tier_by_key = {t.key: t for t in tiers}
+    for name, engine in engines.items():
+        if stopped:
+            break
+        for i, t in enumerate(selected):
+            tier = tier_by_key.get(name) or TIERS.get(name) or tiers[0]
+            try:
                 rec = engine.ask(tier, t)
-                rec["engine"] = name
-                rec["tier"] = name
-                preds.append(rec)
-                if i % 25 == 0:
-                    _log(f"  {name}: {i}/{len(tasks)}")
-    except BudgetExceeded as exc:
-        stopped = str(exc)
-        _log(f"stopped: {exc}")
+            except BudgetExceeded as exc:
+                stopped = str(exc)
+                _log(f"stopped: {exc}")
+                break
+            except RuntimeError as exc:
+                # One flaky/free-tier failure must not abort a multi-model
+                # sweep: record it as an error prediction and continue. The
+                # error is scored (unparseable) and gated, never hidden.
+                n_errors += 1
+                rec = error_record(tier, t, exc, max_tokens)
+                _log(f"  ERROR {name} {t['id']}: {exc}")
+            rec["engine"] = name
+            rec["tier"] = name
+            preds.append(rec)
+            if i % 25 == 0:
+                _log(f"  {name}: {i}/{len(selected)}")
 
     (run_dir / "predictions.jsonl").write_text(
         "\n".join(json.dumps(p) for p in preds), encoding="utf-8")
     spent = runner.estimated_usd if runner else 0.0
-    man = manifest(ds_meta, list(engines), len(tasks), tiers, spent, bool(a.synthetic))
+    pair_ids_per_property: dict[str, set[str]] = {}
+    for t in selected:
+        pair_ids_per_property.setdefault(t["property"], set()).add(t["pair_id"])
+    selection = {
+        "limit_pairs_per_property": limit,
+        "seed": seed,
+        "n_tasks_selected": len(selected),
+        "pairs_per_property": {k: len(v) for k, v in sorted(pair_ids_per_property.items())},
+    }
+    man = manifest(ds_meta, list(engines), len(selected), tiers, spent,
+                   bool(a.synthetic), max_tokens=max_tokens, selection=selection,
+                   preset=getattr(a, "preset", None))
     man["partial"] = bool(stopped)
     man["stop_reason"] = stopped
+    man["n_errors"] = n_errors
     (run_dir / "manifest.json").write_text(json.dumps(man, indent=2), encoding="utf-8")
     _log(f"{len(preds)} predictions -> {run_dir / 'predictions.jsonl'}")
     if runner:
         _log(f"estimated spend ${spent:.4f} over {runner.calls} calls")
+    if n_errors:
+        _log(f"{n_errors} call(s) failed and were recorded as error predictions "
+             f"(re-run the same command to retry only those; successes are cached)")
     return 3 if stopped else 0
 
 
@@ -310,6 +356,14 @@ def main(argv=None) -> int:
     al.add_argument("--controls", action="store_true", default=True,
                     help="control arms are always included")
     al.add_argument("--tiers", nargs="*")
+    al.add_argument("--models", nargs="*",
+                    help="custom OpenRouter model IDs (overrides --preset/--tiers)")
+    al.add_argument("--preset", choices=sorted(PRESETS),
+                    help="model preset; free-vlm = the three free OpenRouter VLMs")
+    al.add_argument("--max-tokens", type=int, default=DEFAULT_MAX_TOKENS)
+    al.add_argument("--limit", type=int, default=None,
+                    help="stratified sample: pairs per property for the run step")
+    al.add_argument("--retry-sleep", type=float, default=1.5)
     al.add_argument("--max-usd", type=float, default=None)
     al.add_argument("--gallery", type=int, default=6)
     al.add_argument("--audit-pairs", type=int, default=10)
@@ -328,7 +382,23 @@ def main(argv=None) -> int:
     r = sub.add_parser("run", help="query models")
     r.add_argument("--dataset", default="datasets/twinsight-v0.3")
     r.add_argument("--run-name", default="pilot")
-    r.add_argument("--tiers", nargs="*", help="tier keys; default all")
+    r.add_argument("--tiers", nargs="*",
+                   help="tier keys (see `tiers`); default: the standard paid tiers")
+    r.add_argument("--models", nargs="*",
+                   help="custom OpenRouter model IDs, space/comma separated "
+                        "(overrides --preset and --tiers; known models keep their "
+                        "verified provider pin, others run unpinned but recorded)")
+    r.add_argument("--preset", choices=sorted(PRESETS),
+                   help="model preset; free-vlm = the three free OpenRouter VLMs")
+    r.add_argument("--max-tokens", type=int, default=DEFAULT_MAX_TOKENS,
+                   help=f"completion budget per call (default {DEFAULT_MAX_TOKENS})")
+    r.add_argument("--limit", type=int, default=None,
+                   help="stratified sample: pairs per property (both frames kept); "
+                        "omit for the full dataset")
+    r.add_argument("--seed", type=int, default=7,
+                   help="seed for --limit stratified sampling")
+    r.add_argument("--retry-sleep", type=float, default=1.5,
+                   help="base backoff seconds between retries (default 1.5)")
     r.add_argument("--synthetic", choices=["grounded", "prior_biased", "blind"])
     r.add_argument("--controls", action="store_true",
                    help="also run the three control arms (blank, OCR-only, a11y tree)")

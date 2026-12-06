@@ -4,6 +4,8 @@ import base64
 import hashlib
 import json
 import os
+import random
+import sqlite3
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -24,10 +26,12 @@ class Tier:
 
     @property
     def label(self) -> str:
-        return f"{self.model} @ {self.provider_tag}"
+        return f"{self.model} @ {self.provider_tag}" if self.provider_slug else self.model
 
 
-# Verified against openrouter /models/<id>/endpoints on 2026-12-02.
+# Verified against openrouter /models/<id>/endpoints on 2026-12-02; the three
+# free tiers re-verified on 2026-12-06 (sole endpoint each, temperature/seed/
+# max_tokens supported), so they can be provider-pinned like the paid tiers.
 TIERS: dict[str, Tier] = {
     t.key: t
     for t in (
@@ -41,8 +45,36 @@ TIERS: dict[str, Tier] = {
              "deepinfra", True, "open weights, fp8"),
         Tier("gui_specialist", "bytedance/ui-tars-1.5-7b", "parasail/bf16",
              "parasail", True, "purpose-built GUI grounding model"),
+        Tier("free_nemotron_3_5_super_vl", "nvidia/nemotron-3.5-super-vl:free",
+             "nvidia", "nvidia", True, "free tier, sole endpoint at verification"),
+        Tier("free_gemma_4_31b_it", "google/gemma-4-31b-it:free",
+             "google-ai-studio", "google-ai-studio", True,
+             "free tier, sole endpoint at verification"),
+        Tier("free_gemma_4_26b_a4b_it", "google/gemma-4-26b-a4b-it:free",
+             "google-ai-studio", "google-ai-studio", True,
+             "free tier, sole endpoint at verification"),
     )
 }
+
+# The default run keeps its historical paid-tier selection; free VLMs are
+# opt-in via --preset free-vlm / --tiers / --models so a bare `run` never
+# silently widens a paid sweep.
+DEFAULT_TIER_KEYS: tuple[str, ...] = (
+    "frontier_anthropic", "frontier_openai", "fast_google", "open_weight",
+    "gui_specialist",
+)
+FREE_TIER_KEYS: tuple[str, ...] = (
+    "free_nemotron_3_5_super_vl", "free_gemma_4_31b_it", "free_gemma_4_26b_a4b_it",
+)
+PRESETS: dict[str, tuple[str, ...]] = {
+    "free-vlm": FREE_TIER_KEYS,
+    "free": FREE_TIER_KEYS,
+}
+
+# 300 (the previous hard-coded value) truncated reasoning models mid-JSON:
+# a `length` finish with an unparseable fragment. 1024 leaves ample room for
+# the one-field JSON answer while bounding free-tier latency/cost.
+DEFAULT_MAX_TOKENS = 1024
 
 
 # USD per 1M tokens (prompt, completion), read from the live catalog 2026-12-02.
@@ -52,6 +84,9 @@ PRICING = {
     "google/gemini-3.8-flash": (0.825, 4.125),
     "qwen/qwen3-vl-235b-a22b-instruct": (0.21, 1.90),
     "bytedance/ui-tars-1.5-7b": (0.10, 0.20),
+    "nvidia/nemotron-3.5-super-vl:free": (0.0, 0.0),
+    "google/gemma-4-31b-it:free": (0.0, 0.0),
+    "google/gemma-4-26b-a4b-it:free": (0.0, 0.0),
 }
 
 
@@ -61,6 +96,187 @@ def call_cost(model: str, usage: dict | None) -> float:
     pin, pout = PRICING.get(model, (0.0, 0.0))
     return (usage.get("prompt_tokens", 0) * pin
             + usage.get("completion_tokens", 0) * pout) / 1_000_000
+
+
+def slugify_model(model: str) -> str:
+    """Stable tier key for an arbitrary OpenRouter model ID."""
+    return "".join(ch if ch.isalnum() else "_" for ch in model.lower()).strip("_")
+
+
+def tier_for_model(model: str) -> Tier:
+    """Known models keep their verified pin; unknown/custom models run unpinned.
+
+    An unpinned custom tier sends no provider block and no temperature/seed
+    (both are endpoint-specific and a wrong guess is a hard 400), but records
+    the serving provider per call, so drift stays auditable after the fact.
+    """
+    known = next((t for t in TIERS.values() if t.model == model), None)
+    if known is not None:
+        return known
+    return Tier(slugify_model(model), model, "unpinned", "", False,
+                "custom model via --models; provider unpinned, serving provider recorded")
+
+
+def resolve_tiers(models: list[str] | None = None, preset: str | None = None,
+                  tiers: list[str] | None = None) -> list[Tier]:
+    """Selection precedence: explicit --models, then --preset, then --tiers,
+    then the historical default tiers. Unknown names fail loudly."""
+    selected: list[Tier] = []
+    if models:
+        expanded: list[str] = []
+        for token in models:
+            expanded += [m.strip() for m in token.split(",") if m.strip()]
+        selected = [tier_for_model(m) for m in expanded]
+    elif preset:
+        keys = PRESETS.get(preset)
+        if keys is None:
+            raise ValueError(f"unknown preset {preset!r}; available: {sorted(PRESETS)}")
+        selected = [TIERS[k] for k in keys]
+    elif tiers:
+        unknown = [k for k in tiers if k not in TIERS]
+        if unknown:
+            raise ValueError(f"unknown tier(s) {unknown}; available: {sorted(TIERS)}")
+        selected = [TIERS[k] for k in tiers]
+    else:
+        selected = [TIERS[k] for k in DEFAULT_TIER_KEYS]
+    seen: set[str] = set()
+    unique: list[Tier] = []
+    for tier in selected:
+        if tier.key not in seen:
+            seen.add(tier.key)
+            unique.append(tier)
+    return unique
+
+
+def stratified_limit(tasks: list[dict], limit: int | None, seed: int = 7) -> list[dict]:
+    """Select ``limit`` pairs per property (both frames always kept together).
+
+    Deterministic for a given seed (properties visited in sorted order, pair
+    IDs shuffled with one seeded RNG). Selection is prefix-stable: widening
+    ``limit`` under the same seed only adds pairs, so a smoke run's cached
+    calls stay valid for the larger run. Input order is preserved in the
+    output. ``limit=None`` selects everything; oversize limits cap at the
+    pairs a property actually has.
+    """
+    if limit is None:
+        return list(tasks)
+    if limit < 0:
+        raise ValueError(f"limit must be >= 0 or None, got {limit}")
+    if limit == 0:
+        return []
+    by_property: dict[str, set[str]] = {}
+    for task in tasks:
+        by_property.setdefault(task["property"], set()).add(task["pair_id"])
+    rng = random.Random(seed)
+    selected: set[str] = set()
+    for prop in sorted(by_property):
+        pair_ids = sorted(by_property[prop])
+        rng.shuffle(pair_ids)
+        selected.update(pair_ids[:limit])
+    return [t for t in tasks if t["pair_id"] in selected]
+
+
+def _extract_key(value) -> str | None:
+    """An OpenCode credential value is JSON like {"type": "api", "key": ...}."""
+    if isinstance(value, str):
+        text = value.strip()
+        if not text:
+            return None
+        try:
+            parsed = json.loads(text)
+        except json.JSONDecodeError:
+            return text
+        return _extract_key(parsed)
+    if isinstance(value, dict):
+        key = value.get("key") or value.get("api_key")
+        if not key:
+            return None
+        return str(key).strip() or None
+    return None
+
+
+def key_from_auth_file(path: Path) -> str | None:
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if isinstance(data, dict):
+        return _extract_key(data.get("openrouter"))
+    return None
+
+
+def key_from_opencode_db(path: Path) -> str | None:
+    """Read-only lookup of the openrouter credential in the OpenCode store."""
+    path = Path(path)
+    if not path.exists():
+        return None
+    con = None
+    try:
+        con = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True)
+        row = con.execute(
+            "SELECT value FROM credential WHERE integration_id = ? "
+            "ORDER BY time_created DESC LIMIT 1", ("openrouter",),
+        ).fetchone()
+    except sqlite3.Error:
+        return None
+    finally:
+        if con is not None:
+            con.close()
+    return _extract_key(row[0]) if row else None
+
+
+_OPENCODE_HOME = Path.home() / ".local" / "share" / "opencode"
+_OPENCODE_CONFIG = Path.home() / ".config" / "opencode"
+
+
+def resolve_api_key(api_key: str | None = None, *, environ=None,
+                    auth_paths=None, db_paths=None) -> str | None:
+    """Explicit key, else $OPENROUTER_API_KEY, else the local OpenCode store.
+
+    The key is returned to the caller only: it is never logged, recorded in a
+    prediction/manifest, or included in an exception message here.
+    """
+    if api_key:
+        return api_key
+    env = os.environ if environ is None else environ
+    env_key = (env.get("OPENROUTER_API_KEY") or "").strip()
+    if env_key:
+        return env_key
+    for path in auth_paths or [_OPENCODE_HOME / "auth.json",
+                               _OPENCODE_CONFIG / "auth.json"]:
+        key = key_from_auth_file(Path(path))
+        if key:
+            return key
+    for path in db_paths or [_OPENCODE_HOME / "opencode.db",
+                             _OPENCODE_CONFIG / "opencode.db"]:
+        key = key_from_opencode_db(Path(path))
+        if key:
+            return key
+    return None
+
+
+def error_record(tier: Tier, task: dict, exc: Exception,
+                 max_tokens: int = DEFAULT_MAX_TOKENS) -> dict:
+    """A failed call as a first-class record (never a silent skip): the task
+    is scored unparseable, the error carries ``finish_reason: error`` for the
+    integrity gate, and ``error`` keeps the provider's reason for audit."""
+    return {
+        "task_id": task["id"],
+        "tier": tier.key,
+        "requested_model": tier.model,
+        "provider_pin": tier.provider_slug or None,
+        "served_model": None,
+        "served_provider": None,
+        "raw": "",
+        "pred": "unparseable",
+        "usage": None,
+        "latency_ms": 0,
+        "finish_reason": "error",
+        "cached": False,
+        "error": str(exc),
+        "max_tokens": max_tokens,
+        "attempts": None,
+    }
 
 
 class BudgetExceeded(RuntimeError):
@@ -85,9 +301,14 @@ def _retryable(exc: Exception) -> bool:
     return any(token in text for token in _RETRYABLE_TEXT)
 
 
-def _cache_key(tier: Tier, prompt: str, image_bytes: bytes) -> str:
+def _cache_key(tier: Tier, prompt: str, image_bytes: bytes,
+               max_tokens: int = DEFAULT_MAX_TOKENS) -> str:
+    # max_tokens and the provider pin are part of the request identity:
+    # re-running at a larger budget must not serve a result truncated at 300.
     h = hashlib.sha256()
     h.update(tier.label.encode())
+    h.update(tier.provider_slug.encode())
+    h.update(str(max_tokens).encode())
     h.update(prompt.encode())
     h.update(image_bytes)
     return h.hexdigest()[:32]
@@ -103,16 +324,24 @@ class Runner:
     def __init__(self, cache_dir: Path, api_key: str | None = None,
                  timeout: float = 90.0, retries: int = 3, max_usd: float | None = None,
                  client_factory=None, retry_sleep: float = 1.5,
-                 dataset_dir: Path | None = None):
+                 dataset_dir: Path | None = None,
+                 max_tokens: int = DEFAULT_MAX_TOKENS):
+        if retries < 1:
+            raise ValueError(f"retries must be >= 1, got {retries}")
+        if max_tokens <= 0:
+            raise ValueError(f"max_tokens must be > 0, got {max_tokens}")
+        if retry_sleep < 0:
+            raise ValueError(f"retry_sleep must be >= 0, got {retry_sleep}")
         self.dataset_dir = Path(dataset_dir) if dataset_dir else None
         self.cache_dir = Path(cache_dir)
         self.cache_dir.mkdir(parents=True, exist_ok=True)
-        self.api_key = api_key or os.environ.get("OPENROUTER_API_KEY")
+        self.api_key = resolve_api_key(api_key)
         self.timeout = timeout
         self.retries = retries
         self.max_usd = max_usd
         self.client_factory = client_factory
         self.retry_sleep = retry_sleep
+        self.max_tokens = max_tokens
         self.spent_usd = 0.0
         self.calls = 0
 
@@ -132,7 +361,7 @@ class Runner:
     def available(self) -> bool:
         return bool(self.api_key)
 
-    def _post(self, tier: Tier, prompt: str, b64: str) -> dict:
+    def _post(self, tier: Tier, prompt: str, b64: str) -> tuple[dict, int]:
         client = self._client()
         body = {
             "model": tier.model,
@@ -144,31 +373,33 @@ class Runner:
                      "image_url": {"url": f"data:image/png;base64,{b64}"}},
                 ],
             }],
-            "max_tokens": 300,
-            "extra_body": {
+            "max_tokens": self.max_tokens,
+        }
+        if tier.provider_slug:
+            body["extra_body"] = {
                 "provider": {
                     "only": [tier.provider_slug],
                     "allow_fallbacks": False,
                     "sort": "price",
                 },
-            },
-        }
+            }
         if tier.supports_temperature:
             body["temperature"] = 0
             body["seed"] = 7
         last = None
+        attempts = 0
         for attempt in range(self.retries):
+            attempts = attempt + 1
             try:
-                return client.chat.completions.create(**body).model_dump()
+                return client.chat.completions.create(**body).model_dump(), attempts
             except Exception as exc:  # noqa: BLE001 - re-raised below with the tier
                 last = exc
                 if not _retryable(exc) or attempt == self.retries - 1:
                     break
                 if self.retry_sleep:
                     time.sleep(self.retry_sleep * (attempt + 1))
-        tries = attempt + 1
-        raise RuntimeError(f"{tier.model} failed after {tries} "
-                           f"attempt{'s' if tries != 1 else ''}: {last}")
+        raise RuntimeError(f"{tier.model} failed after {attempts} "
+                           f"attempt{'s' if attempts != 1 else ''}: {last}")
 
     def ask(self, tier: Tier, task: dict) -> dict:
         image_path = Path(task["image"])
@@ -176,7 +407,7 @@ class Runner:
             image_path = (self.dataset_dir or Path.cwd()) / image_path
         image = image_path.read_bytes()
         prompt = build_prompt(task)
-        key = _cache_key(tier, prompt, image)
+        key = _cache_key(tier, prompt, image, self.max_tokens)
         cached = self.cache_dir / f"{key}.json"
         if cached.exists():
             rec = json.loads(cached.read_text())
@@ -189,7 +420,7 @@ class Runner:
 
         started = time.time()
         b64 = base64.b64encode(image).decode()
-        payload = self._post(tier, prompt, b64)
+        payload, attempts = self._post(tier, prompt, b64)
         latency = int((time.time() - started) * 1000)
         usage = payload.get("usage")
         self.spent_usd += call_cost(tier.model, usage)
@@ -200,7 +431,7 @@ class Runner:
             "task_id": task["id"],
             "tier": tier.key,
             "requested_model": tier.model,
-            "provider_pin": tier.provider_slug,
+            "provider_pin": tier.provider_slug or None,
             "served_model": payload.get("model"),
             "served_provider": payload.get("provider"),
             "raw": raw,
@@ -209,6 +440,8 @@ class Runner:
             "latency_ms": latency,
             "finish_reason": choice.get("finish_reason"),
             "cached": False,
+            "max_tokens": self.max_tokens,
+            "attempts": attempts,
         }
         cached.write_text(json.dumps(rec, indent=2))
         return rec
@@ -257,7 +490,8 @@ class Synthetic:
 
 
 def manifest(meta: dict, engines: list[str], n_tasks: int, tiers: list, spent: float,
-             synthetic: bool) -> dict:
+             synthetic: bool, *, max_tokens: int | None = None,
+             selection: dict | None = None, preset: str | None = None) -> dict:
     """Everything needed to reproduce or audit a run without reading the code."""
     import platform
 
@@ -274,7 +508,11 @@ def manifest(meta: dict, engines: list[str], n_tasks: int, tiers: list, spent: f
         "n_tasks": n_tasks,
         "engines": engines,
         "synthetic": synthetic,
-        "tiers": [{"key": t.key, "model": t.model, "provider": t.provider_slug,
+        "preset": preset,
+        "max_tokens": max_tokens,
+        "selection": selection,
+        "tiers": [{"key": t.key, "model": t.model,
+                   "provider": t.provider_slug or None,
                    "temperature": 0 if t.supports_temperature else None,
                    "note": t.note} for t in tiers],
         "estimated_usd": round(spent, 4),
