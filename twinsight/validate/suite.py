@@ -9,7 +9,6 @@ import imagehash
 from PIL import Image
 
 from ..spec.schema import Spec
-from ..validate import truth_dom
 
 
 @dataclass
@@ -64,20 +63,37 @@ def phash_separation(pairs: list[tuple[Spec, Spec]], root: Path) -> tuple[Gate, 
 
 
 def mutant_suite(renderer, base: Spec, workdir: Path) -> list[Gate]:
-    """Inject known corruptions and confirm the gates we rely on actually fail."""
-    from ..validate import truth_spec
+    """Inject known corruptions and confirm the gates we rely on actually fail.
+
+    M1 and M4 are routed through the same validators ``pipeline.build()``
+    applies (``validate_spec_dom`` / ``validate_pair``), so the suite cannot
+    pass on a private reimplementation of the build-time checks. M2 requires
+    the layout change to move boxes on both measurement paths: page JS
+    (getBoundingClientRect) and the independent CDP DOM.getBoxModel probe
+    that ``Renderer.render()`` attaches as ``cdp_boxes``/``bbox_agreement``.
+    """
+    from ..generate.factory import make_base
+    from ..pipeline import validate_pair, validate_spec_dom
+    from ..render.browser import bbox_agreement
 
     gates = []
     dom_base = renderer.render(base, workdir / "mut", base.id + "-orig")
 
-    # M1: a spec that lies about its own label must be caught by the DOM/spec cross-check.
-    lied = base.model_copy(deep=True)
-    lied.id = base.id + "-m1"
+    # M1: a spec that lies about its own label must be caught by the same
+    # dom/spec cross-check build() runs. The lie is fed with the DOM of the
+    # honest render it contradicts, mirroring a generator/renderer mismatch.
+    honest_label = make_base("label_swap", 0, base.theme, base.density)
+    dom_honest_label = renderer.render(honest_label, workdir / "mut",
+                                       honest_label.id + "-m1orig")
+    lied = honest_label.model_copy(deep=True)
+    lied.id = honest_label.id + "-m1"
     lied.widget.actions[lied.widget.primary_index].label = "Definitely not on screen"
-    caught = truth_spec.truth(lied, "label_swap") != truth_dom.truth(dom_base, "label_swap")
+    m1_failures = validate_spec_dom(lied, dom_honest_label)
+    caught = any("dom/spec disagree" in f for f in m1_failures)
     gates.append(Gate("M1_SPEC_LIE", caught,
-                      "dom/spec cross-check catches a lying spec" if caught
-                      else "a lying spec passed the cross-check"))
+                      f"pipeline dom/spec cross-check catches a lying spec ({m1_failures[0]})"
+                      if caught and m1_failures
+                      else "a lying spec passed the pipeline cross-check"))
 
     # M2: boxes must come from this render, not from a cached or hardcoded layout.
     taller = base.model_copy(deep=True)
@@ -92,11 +108,40 @@ def mutant_suite(renderer, base: Spec, workdir: Path) -> list[Gate]:
                     return el["bbox"]["y"]
         return None
 
+    def cdp_anchor(dom):
+        for key in ("fields", "rows", "actions"):
+            for el in (dom.get("cdp_boxes") or {}).get(key, []):
+                box = el.get("bbox")
+                if box and box["h"] > 0:
+                    return box["y"]
+        return None
+
+    def agreement(dom):
+        summary = dom.get("bbox_agreement")
+        if isinstance(summary, dict):
+            return {"ok": bool(summary.get("ok")),
+                    "checked": summary.get("checked", 0),
+                    "max_delta": summary.get("max_delta"),
+                    "mismatches": summary.get("mismatches", [])}
+        boxes = dom.get("cdp_boxes")
+        return bbox_agreement(dom, boxes) if boxes else {
+            "ok": False, "checked": 0, "max_delta": None,
+            "mismatches": ["no CDP boxes attached by renderer"]}
+
     a_y, b_y = anchor(dom_base), anchor(dom_tall)
     moved = a_y is not None and b_y is not None and abs(a_y - b_y) > 1
-    gates.append(Gate("M2_BBOX_REMEASURE", moved,
-                      f"first element y moved {a_y} -> {b_y}" if moved
-                      else "bbox did not react to a layout change"))
+    c_y, d_y = cdp_anchor(dom_base), cdp_anchor(dom_tall)
+    cdp_moved = c_y is not None and d_y is not None and abs(c_y - d_y) > 1
+    agr_base, agr_tall = agreement(dom_base), agreement(dom_tall)
+    caught = bool(moved and cdp_moved and agr_base["ok"] and agr_tall["ok"])
+    gates.append(Gate("M2_BBOX_REMEASURE", caught,
+                      f"first element y moved {a_y} -> {b_y} (JS) and {c_y} -> {d_y} (CDP); "
+                      f"CDP agreement checked={agr_base['checked']}/{agr_tall['checked']}, "
+                      f"max delta {agr_base['max_delta']}/{agr_tall['max_delta']}px"
+                      if caught else
+                      f"bbox remeasure failed: JS moved={moved} ({a_y} -> {b_y}), "
+                      f"CDP moved={cdp_moved} ({c_y} -> {d_y}), "
+                      f"CDP agreement base={agr_base} tall={agr_tall}"))
 
     # M3: a disabled attribute must survive into measured state.
     disabled = base.model_copy(deep=True)
@@ -110,13 +155,16 @@ def mutant_suite(renderer, base: Spec, workdir: Path) -> list[Gate]:
                       "disabled state is visible to measurement" if caught
                       else "disabled state lost between spec and measurement"))
 
-    # M4: an unmutated twin must break the flip assertion.
+    # M4: an unmutated twin must break the same flip assertion build() applies
+    # to every pair (via pipeline.validate_pair).
     noop = base.model_copy(update={"id": base.id + "-m4"})
     dom_noop = renderer.render(noop, workdir / "mut", noop.id)
-    caught = truth_dom.truth(dom_base, base.property) == truth_dom.truth(dom_noop, base.property)
+    m4_failures = validate_pair(base, noop, dom_base, dom_noop)
+    caught = any("did not flip" in f for f in m4_failures)
     gates.append(Gate("M4_NOOP_TWIN", caught,
-                      "flip assertion catches an unmutated twin" if caught
-                      else "NOOP twin was not caught"))
+                      f"pipeline flip assertion catches an unmutated twin ({m4_failures[0]})"
+                      if caught and m4_failures
+                      else "NOOP twin was not caught by the pipeline flip assertion"))
 
     # M5: occlusion must be detected by hit testing, not assumed from the spec.
     behind = base.model_copy(deep=True)

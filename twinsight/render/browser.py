@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from playwright.sync_api import Browser, sync_playwright
@@ -9,6 +10,10 @@ from .templates import render_html
 
 VIEWPORT = {"width": 1280, "height": 720}
 DEVICE_SCALE_FACTOR = 1
+# getBoundingClientRect and the CDP border quad are both CSS-pixel border
+# boxes; they may differ only by sub-pixel rounding in Chromium.
+CDP_BBOX_TOLERANCE = 1.0
+_SAFE_INDEX = re.compile(r"\A[A-Za-z0-9_-]+\Z")
 
 
 def _assert_viewport(viewport: dict, dsf: int) -> None:
@@ -85,6 +90,122 @@ MEASURE_JS = r"""
 """
 
 
+def quad_to_bbox(quad) -> dict | None:
+    """Convert a CDP border quad ``[x1,y1,x2,y2,x3,y3,x4,y4]`` to the
+    ``{x, y, w, h}`` box shape MEASURE_JS produces from getBoundingClientRect."""
+    if not quad or len(quad) != 8:
+        return None
+    xs, ys = quad[0::2], quad[1::2]
+    return {"x": min(xs), "y": min(ys),
+            "w": max(xs) - min(xs), "h": max(ys) - min(ys)}
+
+
+def bbox_agreement(dom: dict, cdp_boxes: dict, tolerance: float = CDP_BBOX_TOLERANCE) -> dict:
+    """Compare every visible JS-measured box against its CDP box.
+
+    ``cdp_boxes`` mirrors the ``actions``/``fields``/``tabs``/``rows`` sections
+    of ``dom`` as ``{"index": ..., "bbox": {...} | None}`` entries. Zero-size
+    measured boxes (e.g. buttons inside a closed modal, for which Chromium
+    refuses a box model) are skipped. Returns a JSON-serialisable summary:
+    ``ok`` is true only when at least one visible box was checked and none
+    mismatched.
+    """
+    mismatches: list[str] = []
+    checked = 0
+    max_delta = 0.0
+    for section in ("actions", "fields", "tabs", "rows"):
+        measured = dom.get(section, [])
+        probed = (cdp_boxes or {}).get(section, [])
+        if len(measured) != len(probed):
+            mismatches.append(
+                f"{section}: {len(measured)} measured boxes vs {len(probed)} CDP boxes")
+        for el, entry in zip(measured, probed):
+            if str(entry.get("index")) != str(el.get("index")):
+                mismatches.append(
+                    f"{section}:{el.get('index')}: CDP index {entry.get('index')!r} misaligned")
+                continue
+            box = el["bbox"]
+            if box["w"] <= 0 or box["h"] <= 0:
+                continue
+            checked += 1
+            other = entry.get("bbox")
+            if not other:
+                mismatches.append(f"{section}:{el.get('index')}: no CDP box model")
+                continue
+            delta = max(abs(box["x"] - other["x"]), abs(box["y"] - other["y"]),
+                        abs(box["w"] - other["w"]), abs(box["h"] - other["h"]))
+            max_delta = max(max_delta, delta)
+            if delta > tolerance:
+                mismatches.append(
+                    f"{section}:{el.get('index')}: JS box {box} vs CDP box {other} "
+                    f"(delta {delta:.3f}px > {tolerance}px)")
+    return {"ok": checked > 0 and not mismatches, "checked": checked,
+            "max_delta": round(max_delta, 4), "tolerance": tolerance,
+            "mismatches": mismatches}
+
+
+def _cdp_bbox(session, root_id: int, selector: str) -> dict | None:
+    try:
+        node = session.send("DOM.querySelector",
+                            {"nodeId": root_id, "selector": selector})
+    except Exception:
+        return None
+    node_id = node.get("nodeId", 0) if isinstance(node, dict) else 0
+    if not node_id:
+        return None
+    try:
+        model = session.send("DOM.getBoxModel", {"nodeId": node_id})
+    except Exception:
+        # Chromium raises "Could not compute box model" for nodes with no
+        # layout box (display:none subtree); MEASURE_JS reports those at 0x0.
+        return None
+    return quad_to_bbox((model.get("model") or {}).get("border"))
+
+
+def collect_cdp_boxes(page, dom: dict) -> dict:
+    """Independently re-measure every probed element through CDP
+    (``DOM.querySelector`` + ``DOM.getBoxModel``) instead of page JavaScript,
+    so a fabricated or stale MEASURE_JS result cannot agree with itself."""
+    sections = {
+        "actions": "[data-action='{index}']",
+        "fields": "[data-field='{index}']",
+        "tabs": "[data-tab='{index}']",
+        "rows": "[data-row='{index}']",
+    }
+
+    def empty() -> dict:
+        return {section: [{"index": el["index"], "bbox": None} for el in dom[section]]
+                for section in sections}
+
+    try:
+        session = page.context.new_cdp_session(page)
+    except Exception:
+        return empty()
+    try:
+        session.send("DOM.enable")
+        root_id = session.send("DOM.getDocument", {"depth": 1})["root"]["nodeId"]
+        out = {}
+        for section, template in sections.items():
+            entries = []
+            for el in dom[section]:
+                index = el["index"]
+                bbox = None
+                if _SAFE_INDEX.match(str(index)):
+                    bbox = _cdp_bbox(session, root_id, template.format(index=index))
+                entries.append({"index": index, "bbox": bbox})
+            out[section] = entries
+        return out
+    except Exception:
+        # A CDP-level failure leaves every probed box missing; bbox_agreement
+        # then reports each visible box as mismatched instead of passing.
+        return empty()
+    finally:
+        try:
+            session.detach()
+        except Exception:
+            pass
+
+
 class Renderer:
     def __init__(self):
         self._pw = sync_playwright().start()
@@ -143,6 +264,9 @@ class Renderer:
             " if (!a || a === document.body) return null;"
             " const l = a.closest('.field') ? a.closest('.field').querySelector('label') : null;"
             " return l ? l.innerText.trim() : (a.innerText || a.tagName).trim(); }")
+        cdp_boxes = collect_cdp_boxes(page, dom)
+        dom["cdp_boxes"] = cdp_boxes
+        dom["bbox_agreement"] = bbox_agreement(dom, cdp_boxes)
         ctx.close()
 
         dom["image"] = str(png)

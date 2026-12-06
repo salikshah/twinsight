@@ -5,7 +5,7 @@ import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .generate.factory import SPEC, build_pairs
+from .generate.factory import SPEC, SeedMode, build_pairs
 from .render.browser import Renderer
 from .spec.schema import Spec
 from .validate import truth_dom, truth_spec
@@ -86,12 +86,44 @@ def _ask_for(spec: Spec) -> str:
     return "primary action"
 
 
+def validate_spec_dom(spec: Spec, dom: dict) -> list[str]:
+    """Per-render validation ``build()`` applies to every variant: the measured
+    DOM truth must agree with the spec truth, must not be degenerate, and the
+    page must not have attempted network access. Returns failure strings in
+    ``build()``'s original format (empty when the render passes)."""
+    failures = []
+    dom_gt = truth_dom.truth(dom, spec.property)
+    spec_gt = truth_spec.truth(spec, spec.property)
+    if dom_gt != spec_gt:
+        failures.append(f"{spec.id}: dom/spec disagree ({dom_gt!r} vs {spec_gt!r})")
+    if dom_gt in {"ambiguous", "none", ""}:
+        failures.append(f"{spec.id}: degenerate ground truth {dom_gt!r}")
+    if dom["blocked_requests"]:
+        failures.append(f"{spec.id}: page attempted network")
+    return failures
+
+
+def validate_pair(base: Spec, twin: Spec, base_dom: dict, twin_dom: dict) -> list[str]:
+    """Pair-level validation ``build()`` applies once both variants are rendered:
+    the twin must flip the measured truth and must not have the base's hash."""
+    failures = []
+    bt = truth_dom.truth(base_dom, base.property)
+    tt = truth_dom.truth(twin_dom, base.property)
+    if bt == tt:
+        failures.append(f"{base.id}: twin did not flip ({bt!r})")
+    if base.hash == twin.hash:
+        failures.append(f"{base.id}: twin spec hash identical")
+    return failures
+
+
 def build(n_pairs: int, out: Path, seed: int = 7, renderer: Renderer | None = None,
-          progress=None) -> Dataset:
+          progress=None, seed_mode: SeedMode = "offset") -> Dataset:
+    # Expand the pairs first: an invalid seed_mode must fail before the output
+    # directory is replaced.
+    pairs = build_pairs(n_pairs, seed=seed, seed_mode=seed_mode)
     if out.exists():
         shutil.rmtree(out)
     ds = Dataset(root=out)
-    pairs = build_pairs(n_pairs, seed=seed)
     own = renderer is None
     renderer = renderer or Renderer()
     try:
@@ -101,24 +133,12 @@ def build(n_pairs: int, out: Path, seed: int = 7, renderer: Renderer | None = No
                 dom = renderer.render(spec, out / "images", f"{spec.id}")
                 doms[variant] = dom
 
-                dom_gt = truth_dom.truth(dom, spec.property)
-                spec_gt = truth_spec.truth(spec, spec.property)
-                if dom_gt != spec_gt:
-                    ds.failures.append(
-                        f"{spec.id}: dom/spec disagree ({dom_gt!r} vs {spec_gt!r})")
-                if dom_gt in {"ambiguous", "none", ""}:
-                    ds.failures.append(f"{spec.id}: degenerate ground truth {dom_gt!r}")
-                if dom["blocked_requests"]:
-                    ds.failures.append(f"{spec.id}: page attempted network")
-                ds.tasks.append(_task_row(base, twin, variant, spec, dom, dom_gt))
+                ds.failures.extend(validate_spec_dom(spec, dom))
+                ds.tasks.append(_task_row(base, twin, variant, spec, dom,
+                                          truth_dom.truth(dom, spec.property)))
 
-            b, t = doms["base"], doms["twin"]
-            bt = truth_dom.truth(b, base.property)
-            tt = truth_dom.truth(t, base.property)
-            if bt == tt:
-                ds.failures.append(f"{base.id}: twin did not flip ({bt!r})")
-            if base.hash == twin.hash:
-                ds.failures.append(f"{base.id}: twin spec hash identical")
+            ds.failures.extend(
+                validate_pair(base, twin, doms["base"], doms["twin"]))
             if progress and i % 10 == 0:
                 progress(i, len(pairs))
     finally:
