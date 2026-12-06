@@ -30,7 +30,7 @@ No `twinsight/` package source changes in this sprint.
 
 ## [0.3.0] - 2026-12-06
 
-Introduced in the first commit (`ed8b33e`, 2026-12-03) and hardened through
+Introduced in the first code commit (`ed8b33e`, 2026-12-03) and hardened through
 `03d1b19` (2026-12-06) without a version bump. Dataset `twinsight-v0.3`:
 240 counterfactual pairs (480 images, 1280x720), 8 properties x 30 pairs,
 4 archetypes, digest prefix `17a22379`.
@@ -80,7 +80,7 @@ Introduced in the first commit (`ed8b33e`, 2026-12-03) and hardened through
 ### Changed
 
 - Playwright pinned to exactly `1.65.3` in `pyproject.toml` and the Docker
-  image (was `>=1.45` in the first commit).
+  image; the first code commit carried the open range `>=1.45`.
 - Modal implemented as a real rendered archetype, not only a covering state
   (`03d1b19`).
 - Dataset rebuilt with dataset-relative image paths during hardening; digest
@@ -111,12 +111,6 @@ Introduced in the first commit (`ed8b33e`, 2026-12-03) and hardened through
 - Demo storyboard shot 7 now quotes the gate command that actually runs
   (QA report finding B1, `ddcc508`).
 - Dead imports removed (`581a07a`, `414e19d`).
-
-### Removed
-
-- Superseded scratch outputs from the pre-commit sandbox
-  (`datasets/twinsight-v0.2/`, `reports/dryrun`, `reports/pilot`, scratch
-  runs) are git-ignored and out of the tracked tree (`.gitignore`).
 
 ## [0.2.0]
 

@@ -355,14 +355,14 @@ def bench_scorer_gate(tasks: list[dict], preds: list[dict], pairs: list, workdir
     }
 
 
-def render_markdown(result: dict, repro_command: str) -> str:
+def render_markdown(result: dict, repro_command: str, json_path: str) -> str:
     host, config, m = result["host"], result["config"], result["measurements"]
     gen, rend = m["pair_generation"], m["browser_render"]
     ora, pha, sco = m["dual_oracle_verification"], m["phash"], m["scorer_gate"]
     lines = [
         "# TwinSight pipeline benchmarks",
         "",
-        f"Generated {result['generated_at_utc']} UTC on this host by `scripts/bench_pipeline.py`. "
+        f"Generated {result['generated_at_utc']} on this host by `scripts/bench_pipeline.py`. "
         "Every number below was measured in that run; re-running the command replaces them. "
         "Timings are host-specific and are not comparable across machines.",
         "",
@@ -478,6 +478,8 @@ def render_markdown(result: dict, repro_command: str) -> str:
     lines += [
         "",
         f"Gate comparisons ran {sco['gate_compare']['checks_per_comparison']} checks each. "
+        f"One prediction arm is scored in this benchmark; the committed demo baseline holds four arms, "
+        f"which is why `twinsight gate` prints 37 checks on the demo run. "
         f"Audit substrate: {sco['audit_score']['n_oracle_valid']} of {config['n_pairs']} pairs oracle-valid; substrate gate status `{sco['audit_score']['substrate_gate_status']}` (all-verified sheets, measured for throughput only).",
         "",
         "## Failures",
@@ -495,6 +497,8 @@ def render_markdown(result: dict, repro_command: str) -> str:
         "- Renders go to a temporary directory that is deleted afterwards; no dataset files are modified.",
         "- Pair generation is timed separately from rendering, so the render figures exclude spec generation.",
         "- The JSON record (`benchmarks.json` schema `twinsight.benchmark/1`) carries the per-render times and repeat counts behind every figure above.",
+        "",
+        f"Machine-readable record: `{json_path}`.",
         "",
     ]
     return "\n".join(lines)
@@ -603,7 +607,7 @@ def main(argv: list[str] | None = None) -> int:
     out_json.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     out_md = Path(args.out_md)
     out_md.parent.mkdir(parents=True, exist_ok=True)
-    out_md.write_text(render_markdown(result, repro), encoding="utf-8", newline="\n")
+    out_md.write_text(render_markdown(result, repro, args.out_json), encoding="utf-8", newline="\n")
 
     print(f"pair generation: {generation['median_pairs_per_second']:.3f} pairs/second "
           f"(median of {generation['n']})")
