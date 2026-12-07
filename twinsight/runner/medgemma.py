@@ -22,9 +22,12 @@ inject a fake transport instead.
 
 from __future__ import annotations
 
+import base64
 import io
 import json
 import os
+import urllib.error
+import urllib.request
 from collections.abc import Callable, Mapping
 from pathlib import Path
 
@@ -32,6 +35,13 @@ DEFAULT_MODEL_ID = "google/medgemma-4b-it"
 MODEL_ENV = "MEDGEMMA_MODEL_ID"
 ENABLED_ENV = "MEDGEMMA_ENABLED"
 _TRUTHY = {"1", "true", "yes", "on"}
+
+# Live Cerebellum transport (opt-in, env-gated). The endpoint expects the
+# short deployment name, not the Hugging Face ``google/`` id.
+CEREBELLUM_API_KEY_ENV = "CEREBELLUM_API_KEY"
+CEREBELLUM_MODEL_ENV = "CEREBELLUM_MODEL_ID"
+CEREBELLUM_ENDPOINT = "https://api.cerebellumlabs.ai/v1/chat/completions"
+DEFAULT_CEREBELLUM_MODEL_ID = "medgemma-4b-it"
 
 PROMPT = (
     "Read the medicine strip in this image. Reply with JSON only, "
@@ -67,12 +77,82 @@ def resolve_model_id(environ: Mapping[str, str] | None = None,
 
 
 def is_enabled(environ: Mapping[str, str] | None = None) -> bool:
-    """Env gate: enabled iff $MEDGEMMA_ENABLED is truthy or
-    $MEDGEMMA_MODEL_ID is explicitly set. Unset environment means off."""
+    """Env gate: enabled iff $MEDGEMMA_ENABLED is truthy,
+    $MEDGEMMA_MODEL_ID is explicitly set, or $CEREBELLUM_API_KEY is
+    present (which selects the live Cerebellum transport). Unset
+    environment means off."""
     env = _env(environ)
     if (env.get(ENABLED_ENV) or "").strip().lower() in _TRUTHY:
         return True
-    return bool((env.get(MODEL_ENV) or "").strip())
+    if (env.get(MODEL_ENV) or "").strip():
+        return True
+    return bool((env.get(CEREBELLUM_API_KEY_ENV) or "").strip())
+
+
+def _cerebellum_model_id(model_id: str, environ: Mapping[str, str]) -> str:
+    """Deployment model id for the Cerebellum endpoint: the explicit
+    $CEREBELLUM_MODEL_ID wins, then a non-Google ``model_id`` argument,
+    then ``medgemma-4b-it`` (a ``google/`` prefix is stripped)."""
+    env_model = (environ.get(CEREBELLUM_MODEL_ENV) or "").strip()
+    if env_model:
+        return env_model
+    candidate = (model_id or "").strip()
+    if candidate.startswith("google/"):
+        candidate = candidate[len("google/"):]
+    return candidate or DEFAULT_CEREBELLUM_MODEL_ID
+
+
+def cerebellum_transport(image_bytes: bytes, model_id: str, prompt: str,
+                         environ: Mapping[str, str] | None = None) -> str:
+    """Live Cerebellum transport (stdlib ``urllib`` only, no SDK).
+
+    Env-gated: requires ``$CEREBELLUM_API_KEY`` and never logs it. The
+    deployment model defaults to ``medgemma-4b-it`` and can be overridden
+    with ``$CEREBELLUM_MODEL_ID``. Returns ``choices[0].message.content``
+    verbatim so the existing candidate parser handles the JSON. License
+    and acceptance policy unchanged: HAI-DEF license check required
+    before commercial use, and every result stays an UNCONFIRMED
+    candidate -- never auto-accept (see the module docstring).
+    """
+    env = _env(environ)
+    api_key = (env.get(CEREBELLUM_API_KEY_ENV) or "").strip()
+    if not api_key:
+        raise ProviderDisabled(
+            "Cerebellum transport is disabled: set "
+            f"{CEREBELLUM_API_KEY_ENV} to enable it")
+    payload = {
+        "model": _cerebellum_model_id(model_id, env),
+        "messages": [{"role": "user", "content": [
+            {"type": "text", "text": prompt},
+            {"type": "image_url", "image_url": {
+                "url": "data:image/png;base64,"
+                       + base64.b64encode(image_bytes).decode("ascii")}},
+        ]}],
+        "max_tokens": 128,
+    }
+    request = urllib.request.Request(
+        CEREBELLUM_ENDPOINT, data=json.dumps(payload).encode("utf-8"),
+        method="POST",
+        headers={"Authorization": f"Bearer {api_key}",
+                 "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=120) as response:
+            body = response.read().decode("utf-8")
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")[:500]
+        raise RuntimeError(
+            f"Cerebellum transport HTTP {exc.code}: {detail}") from exc
+    try:
+        parsed = json.loads(body)
+        content = parsed["choices"][0]["message"]["content"]
+    except (json.JSONDecodeError, KeyError, IndexError, TypeError) as exc:
+        raise CandidateError(
+            "Cerebellum transport returned no "
+            f"choices[0].message.content: {body[:500]!r}") from exc
+    if not isinstance(content, str):
+        raise CandidateError(
+            f"Cerebellum content is not a string: {content!r}")
+    return content
 
 
 def _default_transport(image_bytes: bytes, model_id: str, prompt: str) -> str:
@@ -200,7 +280,14 @@ class MedGemmaProvider:
             raise ProviderDisabled(
                 "MedGemma provider is disabled: set MEDGEMMA_ENABLED=1 "
                 f"(and optionally {MODEL_ENV}) to enable it")
-        transport = self.transport or _default_transport
+        if self.transport is not None:
+            transport = self.transport
+        elif (_env(self._environ).get(CEREBELLUM_API_KEY_ENV) or "").strip():
+            def transport(image_bytes: bytes, model_id: str, prompt: str) -> str:
+                return cerebellum_transport(
+                    image_bytes, model_id, prompt, environ=self._environ)
+        else:
+            transport = _default_transport
         raw = transport(_image_bytes(image), self.model_id, prompt)
         return [_normalize(c, self.model_id) for c in _as_mapping_list(raw)]
 
@@ -228,6 +315,10 @@ def predict_candidate(image: bytes | bytearray | Path | str,
 
 
 __all__ = [
+    "CEREBELLUM_API_KEY_ENV",
+    "CEREBELLUM_ENDPOINT",
+    "CEREBELLUM_MODEL_ENV",
+    "DEFAULT_CEREBELLUM_MODEL_ID",
     "DEFAULT_MODEL_ID",
     "ENABLED_ENV",
     "MODEL_ENV",
@@ -236,6 +327,7 @@ __all__ = [
     "MedGemmaProvider",
     "ProviderDisabled",
     "Transport",
+    "cerebellum_transport",
     "is_enabled",
     "predict_candidate",
     "resolve_model_id",
