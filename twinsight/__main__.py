@@ -6,6 +6,7 @@ import sys
 import time
 from pathlib import Path
 
+from .certify import build_certificate, load_signer
 from .gate import build_baseline, compare, dataset_digest, integrity, load_baseline
 from .generate.factory import build_pairs
 from .pipeline import build
@@ -218,6 +219,32 @@ def cmd_gate(a) -> int:
     return 0
 
 
+def cmd_certify(a) -> int:
+    verdict = json.loads(Path(a.gate).read_text(encoding="utf-8"))
+    config = json.loads(Path(a.config).read_text(encoding="utf-8"))
+    signer = None
+    if a.sign_key:
+        try:
+            signer = load_signer(Path(a.sign_key))
+        except Exception as exc:
+            _log(f"cannot load signing key: {exc}")
+            return 2
+    else:
+        _log("WARNING: issuing UNSIGNED certificate (no --sign-key)")
+    try:
+        cert = build_certificate(verdict, config, key_id=a.key_id, signer=signer,
+                                 expires_days=a.expires_days)
+    except ValueError as exc:
+        _log(f"REFUSED: {exc}")
+        return 1
+    out = Path(a.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(cert, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    _log(f"certificate -> {out} (configHash {cert['configHash'][:12]}..., "
+         f"signatures={len(cert['signatures'])})")
+    return 0
+
+
 def cmd_audit_sample(a) -> int:
     from .audit import sample as sampler
     from .audit import sheet
@@ -426,6 +453,15 @@ def main(argv=None) -> int:
     g.add_argument("--synthetic", action="store_true")
     g.add_argument("--verbose", action="store_true")
     g.set_defaults(fn=cmd_gate)
+
+    ce = sub.add_parser("certify", help="issue a deployment certificate from a passing gate report")
+    ce.add_argument("--gate", required=True, help="gate.json verdict to certify")
+    ce.add_argument("--config", required=True, help="provider/model config JSON to bind")
+    ce.add_argument("--out", required=True, help="certificate output path")
+    ce.add_argument("--sign-key", help="Ed25519 private key PEM (PKCS8); omit for unsigned")
+    ce.add_argument("--key-id", default="default")
+    ce.add_argument("--expires-days", type=int, default=365)
+    ce.set_defaults(fn=cmd_certify)
 
     rep = sub.add_parser("report", help="score and render the failure map")
     rep.add_argument("--dataset", default="datasets/twinsight-v0.3")
