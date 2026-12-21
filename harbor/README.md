@@ -6,7 +6,10 @@ deterministic stdlib verifier, an oracle solution, oracle/nop check scripts, and
 a Node-stdlib structural validator. Verified on `dirgha-server`: `node
 harbor/validate.mjs` 8/8 PASS, oracle check reward `1.0` (9 passed / 0 failed
 CTRF), nop check reward `0.0` (4 passed / 5 failed), plus a real `docker build`
-and an in-container `--network none` verifier nop run (reward `0.0`). CI:
+and an in-container `--network none` verifier nop run (reward `0.0`). The same
+three checks ran green on GitHub Actions: [run
+50831274506](https://github.com/salikshah/twinsight/actions/runs/50831274506)
+(`harbor-pilot`, `success`, 2026-12-21, ~14 s). CI:
 `.github/workflows/harbor-pilot.yml`. This is a thin, inspectable port of the
 TwinSight methodology — not the full 240-pair dataset and not yet a published
 Kaggle benchmark.
@@ -156,6 +159,13 @@ bash harbor/scripts/check-oracle.sh   # expect reward 1.0
 bash harbor/scripts/check-nop.sh      # expect reward 0.0
 ```
 
+Verified on GitHub: run
+[50831274506](https://github.com/salikshah/twinsight/actions/runs/50831274506)
+(`harbor-pilot`, head `81c31ee`, conclusion `success`, job
+`156878845485`). All three steps passed: *Structural validator*, *Oracle
+verifier check (expect reward 1.0)* and *Nop verifier check (expect reward
+0.0)*. Job wall time 14 s (15:14:00–15:14:14 UTC, 2026-12-21).
+
 ### With Harbor + Docker installed (Linux only)
 
 ```bash
@@ -218,7 +228,9 @@ Flagged / not verified (do not treat as settled):
    coding agents and no explicit image-input path. This pilot is solvable from
    the metadata JSON fixtures without image input; real VLM tasks may need a
    browser/computer-use agent or a pixel-reading-program formulation.
-7. **CI workflow added.** `.github/workflows/harbor-pilot.yml` runs the
-   structural validator and the oracle/nop verifier checks on push/PR
-   (`ubuntu-latest`, Node 24, no Docker). The Docker-based `harbor run` gate
-   stays manual on Linux (`CI-PLAN.md` check 3).
+7. **CI workflow verified on GitHub.** `.github/workflows/harbor-pilot.yml` runs
+   the structural validator and the oracle/nop verifier checks on push/PR
+   (`ubuntu-latest`, Node 24, no Docker). Run
+   [50831274506](https://github.com/salikshah/twinsight/actions/runs/50831274506)
+   (head `81c31ee`) concluded `success` on 2026-12-21 with all three steps green.
+   The Docker-based `harbor run` gate stays manual on Linux (`CI-PLAN.md` check 3).

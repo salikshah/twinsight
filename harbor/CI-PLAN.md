@@ -9,9 +9,13 @@ Status (verified on `dirgha-server`, Linux): `node harbor/validate.mjs` 8/8
 PASS; `bash harbor/scripts/check-oracle.sh` PASS reward `1.0` (9 passed / 0
 failed CTRF); `bash harbor/scripts/check-nop.sh` PASS reward `0.0` (4 passed / 5
 failed); and a real `docker build` + in-container `--network none` verifier run
-succeeded with reward `0.0` (nop path, no `answer.json` mounted). Still
-remaining: the oracle path inside a real container and the `harbor run` CLI gate
-(check 3). CI: `.github/workflows/harbor-pilot.yml` runs checks 1–2 on push/PR.
+succeeded with reward `0.0` (nop path, no `answer.json` mounted). GitHub
+Actions: run
+[50831274506](https://github.com/salikshah/twinsight/actions/runs/50831274506)
+(`harbor-pilot`, head `81c31ee`, conclusion `success`) ran checks 1–2 green —
+all three steps passed in 14 s on 2026-12-21. Still remaining: the oracle path
+inside a real container and the `harbor run` CLI gate (check 3). CI:
+`.github/workflows/harbor-pilot.yml` runs checks 1–2 on push/PR.
 
 ---
 
@@ -202,7 +206,7 @@ From the Kaggle proposal §6.4, to add as more pairs/tasks are generated:
 |---|---|---|---|
 | `node --check` + `node harbor/validate.mjs` | ✅ allowed | ✅ | ✅ |
 | Fixture determinism re-run | ✅ (tiny, < 1 s) | ✅ | ✅ |
-| `check-nop.sh` / `check-oracle.sh` (real verifier) | ❌ tests only on Linux | ✅ | ✅ |
+| `check-nop.sh` / `check-oracle.sh` (real verifier) | ❌ tests only on Linux | ✅ | ✅ run 50831274506 `success` |
 | `harbor run --agent nop/oracle` (Docker build) | ❌ no Docker builds | ✅ Docker build + nop verifier run verified; oracle-in-container + `harbor run` CLI remaining | ✅ (`ubuntu-latest` has Docker) |
 | Full TwinSight gate (`python -m twinsight gate ...`) | ❌ | ✅ | ✅ existing `.github/workflows/ci.yml` |
 
@@ -212,9 +216,14 @@ From the Kaggle proposal §6.4, to add as more pairs/tasks are generated:
   to `main` and on pull requests: checkout → setup-node 24 → `node
   harbor/validate.mjs` → `bash harbor/scripts/check-oracle.sh` → `bash
   harbor/scripts/check-nop.sh`, on `ubuntu-latest` with `timeout-minutes: 10`.
-  It is kept separate from `.github/workflows/ci.yml` and needs no Docker, so
-  check 3 is not in CI yet; add `harbor run` only once the Harbor CLI version is
-  pinned (Kaggle Benchmarks is beta and schema drift is possible).
+  Verified green: run
+  [50831274506](https://github.com/salikshah/twinsight/actions/runs/50831274506)
+  (`harbor-pilot`, head `81c31ee`, conclusion `success`, job `156878845485`;
+  steps *Structural validator*, *Oracle verifier check*, *Nop verifier check*
+  all `success`; 14 s). It is kept separate from `.github/workflows/ci.yml` and
+  needs no Docker, so check 3 is not in CI yet; add `harbor run` only once the
+  Harbor CLI version is pinned (Kaggle Benchmarks is beta and schema drift is
+  possible).
 - **`dirgha-server`:** sync the repo (or a worktree copy) and run checks 1–3 in
   a detached shell; read the log and `jobs/**/result.json` + `verifier/ctrf.json`.
 - **Laptop:** run only check 1 and fixture regeneration; never run pytest,
