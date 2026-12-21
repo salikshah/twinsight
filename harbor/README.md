@@ -204,10 +204,11 @@ Flagged / not verified (do not treat as settled):
 
 1. **`harbor run` (the Harbor CLI) was not executed.** The check scripts were
    verified on `dirgha-server` (oracle `1.0`, nop `0.0`), and a real
-   `docker build` plus an in-container `--network none` verifier run passed with
-   reward `0.0` (nop path, no `answer.json` mounted). The oracle path inside a
-   real container and the `harbor run` CLI itself remain unexecuted, so
-   `task.toml` has not yet been parsed by the real `harbor` CLI.
+   `docker build` plus in-container `--network none` verifier runs passed for
+   both paths: nop (no `answer.json`, reward `0.0`) and oracle
+   (`solution/solve.sh` then verifier, reward `1.0`, CTRF 9 passed / 0 failed /
+   9 total). The `harbor run` CLI itself remains unexecuted, so `task.toml` has
+   not yet been parsed by the real `harbor` CLI.
 2. **Schema drift risk.** The Kaggle starter template uses
    `schema_version = "1.3"`; current Harbor docs (accessed 2026-12-21) show
    `schema_version = "1.4"` and newer fields such as

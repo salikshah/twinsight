@@ -141,12 +141,12 @@ statuses/names are deterministic.)
 
 ## Check 3 — Harbor integration gate (Linux + Docker: `dirgha-server` or Actions)
 
-Partially executed on `dirgha-server`: `docker build` of
-`environment/Dockerfile` succeeded, and the verifier ran inside the container
-with `--network none` and no `answer.json` mounted (nop path) → reward `0.0`, as
-expected. **Remaining:** the oracle path inside a real container, and the
-`harbor run` CLI itself. Requires Harbor installed (`uv tool install harbor`) and
-Docker available.
+Executed on `dirgha-server`: `docker build` of `environment/Dockerfile`
+succeeded, and the verifier ran inside the container with `--network none` for
+both paths: nop (no `answer.json`) → reward `0.0`, and oracle
+(`solution/solve.sh` then verifier) → reward `1.0` with CTRF 9 passed / 0 failed
+/ 9 total. **Remaining:** the `harbor run` CLI itself. Requires Harbor installed
+(`uv tool install harbor`) and Docker available.
 
 ```bash
 cd <repo-root>
