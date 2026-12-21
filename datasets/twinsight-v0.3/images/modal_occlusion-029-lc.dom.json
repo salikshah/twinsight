@@ -187,5 +187,5 @@
   "blocked_requests": [],
   "aria": "- text: Acme Console\n- tablist \"Sections\":\n  - tab \"Overview\" [selected]\n  - tab \"Billing\"\n  - tab \"Team\"\n  - tab \"Audit\"\n- button \"Help\"\n- tabpanel \"Overview\":\n  - heading \"Settings\" [level=2]\n  - text: Role\n  - textbox \"Role\"\n  - text: Company\n  - textbox \"Company\"\n  - text: Full name\n  - textbox \"Full name\"\n  - button \"Continue\"\n  - button \"Cancel\"",
   "focus_name": null,
-  "image": "D:\\Programs\\Capy\\workspace\\worktrees\\twinsight-cloud\\repo\\datasets\\twinsight-v0.3\\images\\modal_occlusion-029-lc.png"
+  "image": "datasets\\twinsight-v0.3\\images\\modal_occlusion-029-lc.png"
 }

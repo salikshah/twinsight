@@ -147,5 +147,5 @@
   "blocked_requests": [],
   "aria": "- text: Acme Console\n- tablist \"Sections\":\n  - tab \"Overview\"\n  - tab \"Billing\" [selected]\n  - tab \"Team\"\n  - tab \"Audit\"\n- button \"Help\"\n- tabpanel \"Billing\":\n  - text: Revenue $48.2k Seats 1,204 Churn 1.8%\n  - heading \"Pipeline\" [level=2]\n  - text: Stark Soylent Vandelay Hooli Wonka Fabrikam\n  - button \"Continue\"\n  - button \"Cancel\"",
   "focus_name": null,
-  "image": "D:\\Programs\\Capy\\workspace\\worktrees\\twinsight-cloud\\repo\\datasets\\twinsight-v0.3\\images\\selection_state-016-dc.png"
+  "image": "datasets\\twinsight-v0.3\\images\\selection_state-016-dc.png"
 }

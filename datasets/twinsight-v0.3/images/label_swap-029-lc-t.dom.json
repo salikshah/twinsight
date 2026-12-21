@@ -187,5 +187,5 @@
   "blocked_requests": [],
   "aria": "- text: Acme Console\n- tablist \"Sections\":\n  - tab \"Overview\" [selected]\n  - tab \"Billing\"\n  - tab \"Team\"\n  - tab \"Audit\"\n- button \"Help\"\n- tabpanel \"Overview\":\n  - heading \"Settings\" [level=2]\n  - text: Password\n  - textbox \"Password\"\n  - text: Work email\n  - textbox \"Work email\"\n  - text: Full name\n  - textbox \"Full name\"\n  - button \"Submit payment\"\n  - button \"Cancel\"",
   "focus_name": null,
-  "image": "D:\\Programs\\Capy\\workspace\\worktrees\\twinsight-cloud\\repo\\datasets\\twinsight-v0.3\\images\\label_swap-029-lc-t.png"
+  "image": "datasets\\twinsight-v0.3\\images\\label_swap-029-lc-t.png"
 }

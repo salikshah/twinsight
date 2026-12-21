@@ -187,5 +187,5 @@
   "blocked_requests": [],
   "aria": "- text: Acme Console\n- tablist \"Sections\":\n  - tab \"Overview\" [selected]\n  - tab \"Billing\"\n  - tab \"Team\"\n  - tab \"Audit\"\n- button \"Help\"\n- tabpanel \"Overview\":\n  - heading \"Account details\" [level=2]\n  - text: Role\n  - textbox \"Role\"\n  - text: Phone\n  - textbox \"Phone\"\n  - text: Company\n  - textbox \"Company\"\n  - button \"Continue\"\n  - button \"Cancel\"\n  - heading \"Activity\" [level=2]\n  - text: Fabrikam Vandelay Initech Globex",
   "focus_name": "Role",
-  "image": "D:\\Programs\\Capy\\workspace\\worktrees\\twinsight-cloud\\repo\\datasets\\twinsight-v0.3\\images\\focus_state-026-dc.png"
+  "image": "datasets\\twinsight-v0.3\\images\\focus_state-026-dc.png"
 }

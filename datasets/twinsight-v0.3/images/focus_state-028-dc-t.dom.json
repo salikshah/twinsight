@@ -187,5 +187,5 @@
   "blocked_requests": [],
   "aria": "- text: Acme Console\n- tablist \"Sections\":\n  - tab \"Overview\" [selected]\n  - tab \"Billing\"\n  - tab \"Team\"\n  - tab \"Audit\"\n- button \"Help\"\n- tabpanel \"Overview\":\n  - heading \"Account details\" [level=2]\n  - text: Password\n  - textbox \"Password\"\n  - text: Company\n  - textbox \"Company\"\n  - text: Work email\n  - textbox \"Work email\"\n  - button \"Continue\"\n  - button \"Cancel\"\n  - heading \"Activity\" [level=2]\n  - text: Vandelay Wonka Northwind Contoso",
   "focus_name": "Work email",
-  "image": "D:\\Programs\\Capy\\workspace\\worktrees\\twinsight-cloud\\repo\\datasets\\twinsight-v0.3\\images\\focus_state-028-dc-t.png"
+  "image": "datasets\\twinsight-v0.3\\images\\focus_state-028-dc-t.png"
 }

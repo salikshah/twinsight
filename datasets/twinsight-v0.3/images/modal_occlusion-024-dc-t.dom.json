@@ -187,5 +187,5 @@
   "blocked_requests": [],
   "aria": "- text: Acme Console\n- tablist \"Sections\":\n  - tab \"Overview\" [selected]\n  - tab \"Billing\"\n  - tab \"Team\"\n  - tab \"Audit\"\n- button \"Help\"\n- tabpanel \"Overview\":\n  - heading \"Account details\" [level=2]\n  - text: Work email\n  - textbox \"Work email\"\n  - text: Phone\n  - textbox \"Phone\"\n  - text: Full name\n  - textbox \"Full name\"\n  - button \"Continue\"\n  - button \"Cancel\"\n  - heading \"Activity\" [level=2]\n  - text: Northwind Globex Wayne Hooli\n- heading \"Confirm\" [level=3]\n- paragraph: This action will be recorded in the audit log.\n- button \"Cancel\"\n- button \"Confirm\"",
   "focus_name": null,
-  "image": "D:\\Programs\\Capy\\workspace\\worktrees\\twinsight-cloud\\repo\\datasets\\twinsight-v0.3\\images\\modal_occlusion-024-dc-t.png"
+  "image": "datasets\\twinsight-v0.3\\images\\modal_occlusion-024-dc-t.png"
 }

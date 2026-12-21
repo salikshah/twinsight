@@ -187,5 +187,5 @@
   "blocked_requests": [],
   "aria": "- text: Acme Console\n- tablist \"Sections\":\n  - tab \"Overview\" [selected]\n  - tab \"Billing\"\n  - tab \"Team\"\n  - tab \"Audit\"\n- button \"Help\"\n- tabpanel \"Overview\":\n  - heading \"Account details\" [level=2]\n  - text: Phone\n  - textbox \"Phone\"\n  - text: Full name\n  - textbox \"Full name\"\n  - text: Work email\n  - textbox \"Work email\"\n  - button \"Continue\"\n  - button \"Continue\" [disabled]\n  - heading \"Activity\" [level=2]\n  - text: Umbrella Northwind Fabrikam Wonka",
   "focus_name": null,
-  "image": "D:\\Programs\\Capy\\workspace\\worktrees\\twinsight-cloud\\repo\\datasets\\twinsight-v0.3\\images\\duplicate_label-020-dc.png"
+  "image": "datasets\\twinsight-v0.3\\images\\duplicate_label-020-dc.png"
 }

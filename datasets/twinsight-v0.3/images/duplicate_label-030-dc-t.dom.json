@@ -187,5 +187,5 @@
   "blocked_requests": [],
   "aria": "- text: Acme Console\n- tablist \"Sections\":\n  - tab \"Overview\" [selected]\n  - tab \"Billing\"\n  - tab \"Team\"\n  - tab \"Audit\"\n- button \"Help\"\n- tabpanel \"Overview\":\n  - heading \"Account details\" [level=2]\n  - text: Role\n  - textbox \"Role\"\n  - text: Phone\n  - textbox \"Phone\"\n  - text: Full name\n  - textbox \"Full name\"\n  - button \"Continue\" [disabled]\n  - button \"Continue\"\n  - heading \"Activity\" [level=2]\n  - text: Contoso Vandelay Northwind Globex",
   "focus_name": null,
-  "image": "D:\\Programs\\Capy\\workspace\\worktrees\\twinsight-cloud\\repo\\datasets\\twinsight-v0.3\\images\\duplicate_label-030-dc-t.png"
+  "image": "datasets\\twinsight-v0.3\\images\\duplicate_label-030-dc-t.png"
 }
